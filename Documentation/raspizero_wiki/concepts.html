@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concepts - GraphLang Raspberry Pi wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Raspberry Pi wiki</a>
+<a href="index.html">Home</a>
+<a href="getting_started.html">Getting started</a>
+<a href="concepts.html" class="active">Concepts</a>
+<a href="nodes.html">Node reference</a>
+<a href="examples.html">Examples &amp; wiring</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a><a href="../arduino_wiki/index.html">Arduino wiki</a></div>
+</nav>
+<main>
+<h1>Concepts</h1>
+
+<h2 id="order">Execution order and error wires</h2>
+<p>GraphLang runs a node when all its inputs are ready. Nodes that only work with the outside world (write a file, send on a bus, wait) often have no data wire between them,
+so every HwRaspiZero node has <i>errorIn</i> (bottom left) and <i>errorOut</i> (bottom right). Connect <i>errorOut</i> of the node that must run first to <i>errorIn</i> of the next one:
+<code>Serial.open &rarr; Serial.write &rarr; Serial.readLine &rarr; Serial.close</code>. In C++ the wires only define the order, python passes the value through.</p>
+
+<h2 id="handles">Handles</h2>
+<table>
+<tr><th>Handle</th><th>Created by</th><th>C++ type</th><th>python</th><th>Error value</th></tr>
+<tr><td>file reference</td><td><code>File.fopenMode</code>, <code>File.fopen</code></td><td><code>FILE*</code></td><td>file object</td><td><code>nullptr</code> / <code>None</code></td></tr>
+<tr><td>serial port</td><td><code>Serial.open</code></td><td><code>int</code> (file descriptor)</td><td><code>int</code></td><td><code>-1</code></td></tr>
+<tr><td>I2C slave</td><td><code>I2C.open</code></td><td><code>int</code></td><td><code>int</code></td><td><code>-1</code></td></tr>
+<tr><td>SPI device</td><td><code>SPI.open</code></td><td><code>int</code></td><td><code>int</code></td><td><code>-1</code></td></tr>
+</table>
+<p>Open a handle once before a loop and pass it into the loop through a tunnel; close it after the loop. Nodes that get an invalid handle do nothing and return an empty value
+(empty string, empty array, <code>false</code>, <code>-1</code>), and the open node prints the reason (for example <i>Permission denied</i>) to stderr.</p>
+
+<h2 id="pins">Pins and buses on the 40 pin header</h2>
+<table>
+<tr><th>Function</th><th>BCM GPIO</th><th>Header pin</th><th>Device</th></tr>
+<tr><td>I2C SDA / SCL</td><td>2 / 3</td><td>3 / 5</td><td><code>/dev/i2c-1</code></td></tr>
+<tr><td>UART TX / RX</td><td>14 / 15</td><td>8 / 10</td><td><code>/dev/serial0</code></td></tr>
+<tr><td>SPI MOSI / MISO / SCLK</td><td>10 / 9 / 11</td><td>19 / 21 / 23</td><td><code>/dev/spidev0.0</code> (CE0, pin 24), <code>/dev/spidev0.1</code> (CE1, pin 26)</td></tr>
+<tr><td>free GPIO used in examples</td><td>17, 18, 27, 22</td><td>11, 12, 13, 15</td><td><code>/dev/gpiochip0</code></td></tr>
+<tr><td>3.3 V / 5 V / GND</td><td>-</td><td>1, 17 / 2, 4 / 6, 9, 14, 20, 25 ...</td><td></td></tr>
+</table>
+<p>GPIO nodes use <b>BCM numbers</b> (GPIO17), not header pin numbers. All pins are <b>3.3 V</b> - never connect 5 V signals directly.</p>
+
+<h2 id="gpio">How GPIO works</h2>
+<p><code>Gpio.mode</code>, <code>Gpio.write</code> and <code>Gpio.read</code> request the line from the Linux GPIO character device (uAPI v2) and keep it for the rest of the program.
+<code>write</code> switches the pin to output and <code>read</code> to input automatically, so <code>mode</code> is needed only for pull-up / pull-down inputs.
+The lines are released when the program ends. The chip is <code>/dev/gpiochip0</code> (header GPIOs on Pi Zero ... Pi 5 with current kernels); it is stored in the variable
+<code>graphlangGpioChip</code> (python <code>graphlang_gpio_chip</code>) in the generated code if a different chip is needed.</p>
+
+<h2 id="helpers">Generated helper code</h2>
+<p>Simple nodes generate one expression (for example <code>std::string(a) + std::string(b)</code> / <code>str(a) + str(b)</code>). GPIO, Serial, I2C, SPI and some File nodes call small helper functions
+(<code>graphlangGpioWrite</code>, <code>graphlang_serial_read</code> ...). The helpers of one family are placed before <code>main()</code> once, however many nodes use them. They are plain
+C++17 / python standard library code - you can read them in the generated program.</p>
+<p>Implementation for authors: nodes extend <code>HwRaspiZero.CommonParent</code> (<code>LibraryBlocks/HwRaspiZero/hidden/CommonParent.js</code>) and declare
+<code>raspiInputs</code>, <code>raspiOutput</code>, <code>raspiCppTemplates</code>, <code>raspiPythonTemplates</code> (placeholders <code>{port}</code>, <code>{out}</code>, <code>{id}</code>; a template with <code>requires</code>
+is chosen only when those optional ports are connected), <code>raspiCppImports</code>, <code>raspiPythonImports</code>, <code>raspiCppHelper</code>, <code>raspiPythonHelper</code>.</p>
+
+<h2 id="types">Datatypes</h2>
+<ul>
+<li>Text is <code>string</code> (<code>std::string</code>), byte buffers for I2C / SPI are <code>vector&lt;int&gt;</code> with values 0..255 (build them with an Array node), <code>String.split</code> returns <code>vector&lt;string&gt;</code>.</li>
+<li><code>Time.millis</code> / <code>micros</code> return <code>int64_t</code> so they do not overflow on 32 bit Raspberry Pi OS.</li>
+<li>Numbers must be converted to text before string nodes: <code>String.to_string</code>, <code>String.formatDouble</code>. Text to number: <code>String.toInt</code>, <code>String.toDouble</code> (invalid text gives 0).</li>
+</ul>
+
+</main>
+</div>
+</body>
+</html>

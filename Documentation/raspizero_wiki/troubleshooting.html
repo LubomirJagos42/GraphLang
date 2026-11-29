@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Troubleshooting - GraphLang Raspberry Pi wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Raspberry Pi wiki</a>
+<a href="index.html">Home</a>
+<a href="getting_started.html">Getting started</a>
+<a href="concepts.html">Concepts</a>
+<a href="nodes.html">Node reference</a>
+<a href="examples.html">Examples &amp; wiring</a>
+<a href="troubleshooting.html" class="active">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a><a href="../arduino_wiki/index.html">Arduino wiki</a></div>
+</nav>
+<main>
+<h1>Troubleshooting</h1>
+<table>
+<tr><th>Problem</th><th>Cause and fix</th></tr>
+<tr><td><code>GraphLang GPIO open /dev/gpiochip0: Permission denied</code></td><td>User is not in group <code>gpio</code>: <code>sudo usermod -aG gpio $USER</code>, log in again.</td></tr>
+<tr><td><code>GraphLang GPIO request line 17: Device or resource busy</code></td><td>Pin is used by another program or by a kernel driver (e.g. GPIO2/3 when I2C is enabled, 14/15 for UART). Choose another pin or stop the other program.</td></tr>
+<tr><td><code>GraphLang I2C open /dev/i2c-1: No such file or directory</code></td><td>I2C disabled - enable it in <code>raspi-config</code> and reboot. Same for <code>/dev/spidev0.0</code> (SPI).</td></tr>
+<tr><td><code>I2C.readReg</code> returns -1</td><td>Wrong address or wiring: check <code>i2cdetect -y 1</code>, SDA/SCL not swapped, sensor powered from 3.3 V.</td></tr>
+<tr><td><code>Serial.readLine</code> always empty</td><td>Login console still uses the UART (disable it in <code>raspi-config</code>), wrong baud rate, TX/RX not crossed, or the other side does not send <code>\n</code>.</td></tr>
+<tr><td>Serial open fails with <i>Permission denied</i></td><td>Add user to group <code>dialout</code>.</td></tr>
+<tr><td>C++ compile error <code>linux/gpio.h: No such file</code></td><td>GPIO, Serial, I2C and SPI nodes generate Linux code; compile on the Pi (or another Linux), not with MinGW on Windows. String, File, Random, Time and Console nodes also build on Windows.</td></tr>
+<tr><td>python <code>ModuleNotFoundError: fcntl</code> / <code>termios</code></td><td>Same reason: bus and GPIO helpers need Linux; run the program on the Pi.</td></tr>
+<tr><td><code>pinMode</code> / <code>digitalWrite</code> not declared</td><td><code>HwRaspiZero.IO.Digital.*</code> are Arduino API nodes. Use <code>IO.Gpio.mode / write / read</code> on the Pi.</td></tr>
+<tr><td>File content disappears</td><td><code>File.fopen</code> always opens with <code>"w+"</code>. Use <code>File.fopenMode</code> with <code>"r"</code> or <code>"a"</code>, or <code>File.appendText</code>.</td></tr>
+<tr><td>Nodes run in wrong order (read before write)</td><td>Connect <i>errorOut</i> &rarr; <i>errorIn</i> between them, see <a href="concepts.html#order">Concepts</a>.</td></tr>
+<tr><td>Console prints arrays differently in C++ and python</td><td><code>Console.output</code> prints C++ vectors as <code>[a, b]</code>, python prints its list representation <code>['a', 'b']</code>.</td></tr>
+<tr><td>Pi 5 GPIO does nothing</td><td>Older kernels expose the header on <code>/dev/gpiochip4</code>; set <code>graphlangGpioChip</code> in the generated code or update the kernel.</td></tr>
+</table>
+
+</main>
+</div>
+</body>
+</html>

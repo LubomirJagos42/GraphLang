@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Getting started - GraphLang Arduino wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Arduino wiki</a>
+<a href="index.html">Home</a>
+<a href="getting_started.html" class="active">Getting started</a>
+<div class="sub"><a href="#setup">Prepare computer</a><a href="#project">Create project</a><a href="#example">Open example</a><a href="#compile">Compile and upload</a><a href="#first">Your own Blink</a></div>
+<a href="concepts.html">Concepts</a>
+<a href="nodes.html">Node reference</a>
+<a href="examples.html">Examples & wiring</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a></div>
+</nav>
+<main>
+<h1>Getting started</h1>
+
+<h2 id="setup">1. Prepare the computer</h2>
+<ul>
+<li>GraphLang server running (XAMPP) and a user account.</li>
+<li><a href="https://platformio.org/install/cli">PlatformIO Core</a> (<code>pio</code>) installed on the server machine; GraphLang uses it to build and upload the generated sketch.
+The first build for a new board downloads its toolchain and Arduino core, so it needs internet once.</li>
+<li>USB driver for the board (CH340 for most Nano clones).</li>
+</ul>
+
+<h2 id="project">2. Create an embedded project</h2>
+<ol>
+<li>On the home page choose <b>Create project</b>.</li>
+<li>Select the embedded (Arduino / PlatformIO) code template, then platform and board, e.g. <code>atmelavr</code> / <code>uno</code> or <code>nanoatmega328new</code>.</li>
+<li>Open the project in the IDE. The node palette contains the tabs <code>Arduino_Digital</code>, <code>Arduino_Analog</code> ... <code>Arduino_Examples</code>.</li>
+</ol>
+
+<h2 id="example">3. Open an example</h2>
+<ol>
+<li>Open palette tab <b>Arduino_Examples</b> and drag e.g. <b>Blink</b> on the canvas.</li>
+<li>Double click the example node to open its schematic, or keep it as a single node: it is translated as a function called from <code>setup()</code>.</li>
+<li>Read the node documentation pane, it lists parts, wiring and the expected result.</li>
+</ol>
+
+<h2 id="compile">4. Compile and upload</h2>
+<ol>
+<li>Click the <b>C/C++</b> toolbar button: the generated sketch is shown and also copied to the clipboard. All code is placed into <code>setup()</code>;
+<code>loop()</code> stays empty because the GraphLang while loop runs forever.</li>
+<li>Click <b>Compile</b>: the server creates a PlatformIO project for the selected board in
+<code>_temp/GraphLangIDE_user_&lt;userId&gt;_project_&lt;projectId&gt;/</code> (sketch in <code>src/main.cpp</code>) and builds it; compiler output is shown in the IDE.</li>
+<li>Upload to the board connected to the server machine, either
+  <ul>
+  <li>in that folder run <code>pio run -t upload</code> (add <code>--upload-port COM5</code> when more boards are connected), or</li>
+  <li>paste the clipboard content into a new Arduino IDE sketch and press <i>Upload</i>.</li>
+  </ul></li>
+<li>Open a serial monitor (<code>pio device monitor -b 9600</code>, Arduino IDE Serial Monitor or any terminal) with the baud rate used in <code>Serial.begin</code>.</li>
+</ol>
+
+<h2 id="first">5. Build your own Blink</h2>
+<ol>
+<li>Place <b>pinMode</b> (Arduino_Digital), connect <b>ArduinoDigitalPin</b> = <code>LED_BUILTIN</code> to <i>pin</i> and <b>PinMode</b> = <code>OUTPUT</code> to <i>mode</i>.</li>
+<li>Draw a <b>While loop</b>, put a <code>false</code> constant on its stop terminal (loop forever).</li>
+<li>Inside: <b>digitalWrite</b> (HIGH) &rarr; <b>delay</b> (1000) &rarr; <b>digitalWrite</b> (LOW) &rarr; <b>delay</b> (1000).</li>
+<li>Connect the yellow error ports in this order: pinMode &rarr; first digitalWrite &rarr; delay &rarr; digitalWrite &rarr; delay. The wire from pinMode crosses the loop border and gets a tunnel, so pinMode runs before the loop.</li>
+</ol>
+<pre>void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  do {
+    digitalWrite(LED_BUILTIN, HIGH);
+    delay(1000);
+    digitalWrite(LED_BUILTIN, LOW);
+    delay(1000);
+  } while (!false);
+}
+void loop() { }</pre>
+
+</main>
+</div>
+</body>
+</html>

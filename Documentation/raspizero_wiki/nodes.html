@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Node reference - GraphLang Raspberry Pi wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Raspberry Pi wiki</a>
+<a href="index.html">Home</a>
+<a href="getting_started.html">Getting started</a>
+<a href="concepts.html">Concepts</a>
+<a href="nodes.html" class="active">Node reference</a>
+<div class="sub"><a href="#Gpio">GPIO</a><a href="#Serial">Serial port (UART)</a><a href="#I2C">I2C bus</a><a href="#SPI">SPI bus</a><a href="#File">Files and directories</a><a href="#String">String manipulation</a><a href="#Random">Random numbers</a><a href="#Time">Time</a><a href="#Console">Console</a><a href="#constants">Constants</a><a href="#older">Older nodes</a></div><a href="examples.html">Examples &amp; wiring</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a><a href="../arduino_wiki/index.html">Arduino wiki</a></div>
+</nav>
+<main>
+<h1>Node reference</h1>
+<p class="meta">Generated from the node definitions. Port names are shown in <i>italics</i>; optional ports may stay unconnected. Every node has C++ and python translation, helper functions are added to the program once.</p>
+<div class="toc"><ul><li><a href="#Gpio">GPIO</a></li><li><a href="#Serial">Serial port (UART)</a></li><li><a href="#I2C">I2C bus</a></li><li><a href="#SPI">SPI bus</a></li><li><a href="#File">Files and directories</a></li><li><a href="#String">String manipulation</a></li><li><a href="#Random">Random numbers</a></li><li><a href="#Time">Time</a></li><li><a href="#Console">Console</a></li><li><a href="#constants">Constants</a></li><li><a href="#older">Older HwRaspiZero nodes</a></li></ul></div><h2 id="Gpio">GPIO <span class="meta">- palette tab RaspiZero_Gpio</span></h2>
+<div class="node" id="Gpio_mode"><img src="img/HwRaspiZero_IO_Gpio_mode.png" alt="mode symbol" />
+<div class="body"><h3>mode(pin, mode) <span class="meta">HwRaspiZero.IO.Gpio.mode</span></h3>
+<div>Configures GPIO pin (BCM number, ie. 17 for header pin 11) as GPIO_INPUT (0), GPIO_OUTPUT (1), GPIO_INPUT_PULLUP (2) or GPIO_INPUT_PULLDOWN (3). Uses Linux GPIO character device /dev/gpiochip0.</div>
+<div>C++: <code>ok = graphlangGpioMode(pin, mode)</code></div>
+<div>python: <code>ok = graphlang_gpio_mode(pin, mode)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>BCM GPIO number.</td></tr><tr><td><i>mode</i></td><td>in</td><td>int</td><td>Mode, use IO.Constants.GpioMode.</td></tr><tr><td><i>ok</i></td><td>out</td><td>bool</td><td>True when pin was configured.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Gpio.write and Gpio.read configure pin automatically (output / input), mode is needed for pull-up or pull-down. User must be in group gpio.</div></div></div>
+<div class="node" id="Gpio_write"><img src="img/HwRaspiZero_IO_Gpio_write.png" alt="write symbol" />
+<div class="body"><h3>write(pin, value) <span class="meta">HwRaspiZero.IO.Gpio.write</span></h3>
+<div>Sets GPIO output pin to HIGH (true) or LOW (false), pin is switched to output when needed.</div>
+<div>C++: <code>ok = graphlangGpioWrite(pin, value)</code></div>
+<div>python: <code>ok = graphlang_gpio_write(pin, value)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>BCM GPIO number.</td></tr><tr><td><i>value</i></td><td>in</td><td>bool</td><td>true = 3.3V, false = 0V.</td></tr><tr><td><i>ok</i></td><td>out</td><td>bool</td><td>True when written.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="Gpio_read"><img src="img/HwRaspiZero_IO_Gpio_read.png" alt="read symbol" />
+<div class="body"><h3>read(pin) <span class="meta">HwRaspiZero.IO.Gpio.read</span></h3>
+<div>Reads GPIO input pin, pin is configured as input when it was not configured before.</div>
+<div>C++: <code>value = graphlangGpioRead(pin)</code></div>
+<div>python: <code>value = graphlang_gpio_read(pin)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>BCM GPIO number.</td></tr><tr><td><i>value</i></td><td>out</td><td>bool</td><td>true = HIGH, false = LOW.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<h2 id="Serial">Serial port (UART) <span class="meta">- palette tab RaspiZero_Serial</span></h2>
+<div class="node" id="Serial_open"><img src="img/HwRaspiZero_Serial_open.png" alt="open symbol" />
+<div class="body"><h3>open(device, baud) <span class="meta">HwRaspiZero.Serial.open</span></h3>
+<div>Opens serial port (UART) in raw mode 8N1, ie. &quot;/dev/serial0&quot; (GPIO14 TX, GPIO15 RX) or &quot;/dev/ttyUSB0&quot;. Returns -1 on error.</div>
+<div>C++: <code>fd = graphlangSerialOpen(device, baud)</code></div>
+<div>python: <code>fd = graphlang_serial_open(device, baud)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>device</i></td><td>in</td><td>string</td><td>Device path, ie. &quot;/dev/serial0&quot;.</td></tr><tr><td><i>baud</i></td><td>in</td><td>int</td><td>Baud rate, ie. 9600, 115200.</td></tr><tr><td><i>fd</i></td><td>out</td><td>int</td><td>Port handle, -1 on error.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Enable UART by raspi-config (Interface Options &gt; Serial Port, login shell off, hardware on).</div></div></div>
+<div class="node" id="Serial_write"><img src="img/HwRaspiZero_Serial_write.png" alt="write symbol" />
+<div class="body"><h3>write(fd, text) <span class="meta">HwRaspiZero.Serial.write</span></h3>
+<div>Sends text to serial port and waits until it is transmitted, add &quot;\n&quot; for new line.</div>
+<div>C++: <code>count = graphlangSerialWrite(fd, text)</code></div>
+<div>python: <code>count = graphlang_serial_write(fd, text)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>Serial port handle from Serial.open.</td></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Text to send.</td></tr><tr><td><i>count</i></td><td>out</td><td>int</td><td>Count of written bytes, -1 on error.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="Serial_readLine"><img src="img/HwRaspiZero_Serial_readLine.png" alt="readLine symbol" />
+<div class="body"><h3>readLine(fd, timeoutMs) <span class="meta">HwRaspiZero.Serial.readLine</span></h3>
+<div>Reads characters until new line or timeout, returns line without \r\n (empty string when nothing came).</div>
+<div>C++: <code>line = graphlangSerialRead(fd, 4096, timeoutMs, true)</code></div>
+<div>python: <code>line = graphlang_serial_read(fd, 4096, timeoutMs, True)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>Serial port handle from Serial.open.</td></tr><tr><td><i>timeoutMs</i></td><td>in</td><td>int</td><td>Timeout in ms, unconnected = 1000. (optional)</td></tr><tr><td><i>line</i></td><td>out</td><td>string</td><td>Received line.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="Serial_read"><img src="img/HwRaspiZero_Serial_read.png" alt="read symbol" />
+<div class="body"><h3>read(fd, maxBytes, timeoutMs) <span class="meta">HwRaspiZero.Serial.read</span></h3>
+<div>Reads up to maxBytes characters, stops earlier when timeout expires.</div>
+<div>C++: <code>data = graphlangSerialRead(fd, maxBytes, timeoutMs, false)</code></div>
+<div>python: <code>data = graphlang_serial_read(fd, maxBytes, timeoutMs, False)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>Serial port handle from Serial.open.</td></tr><tr><td><i>maxBytes</i></td><td>in</td><td>int</td><td>Maximum count of bytes.</td></tr><tr><td><i>timeoutMs</i></td><td>in</td><td>int</td><td>Timeout in ms, unconnected = 1000. (optional)</td></tr><tr><td><i>data</i></td><td>out</td><td>string</td><td>Received bytes as string.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="Serial_close"><img src="img/HwRaspiZero_Serial_close.png" alt="close symbol" />
+<div class="body"><h3>close(fd) <span class="meta">HwRaspiZero.Serial.close</span></h3>
+<div>Closes serial port.</div>
+<div>C++: <code>graphlangSerialClose(fd)</code></div>
+<div>python: <code>graphlang_serial_close(fd)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>Serial port handle from Serial.open.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<h2 id="I2C">I2C bus <span class="meta">- palette tab RaspiZero_I2C</span></h2>
+<div class="node" id="I2C_open"><img src="img/HwRaspiZero_I2C_open.png" alt="open symbol" />
+<div class="body"><h3>open(device, address) <span class="meta">HwRaspiZero.I2C.open</span></h3>
+<div>Opens I2C bus device (ie. &quot;/dev/i2c-1&quot;, pins GPIO2 SDA, GPIO3 SCL) and selects slave with 7 bit address (ie. 0x48 = 72). Returns -1 on error.</div>
+<div>C++: <code>fd = graphlangI2cOpen(device, address)</code></div>
+<div>python: <code>fd = graphlang_i2c_open(device, address)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>device</i></td><td>in</td><td>string</td><td>Bus device, ie. &quot;/dev/i2c-1&quot;.</td></tr><tr><td><i>address</i></td><td>in</td><td>int</td><td>7 bit slave address.</td></tr><tr><td><i>fd</i></td><td>out</td><td>int</td><td>Device handle, -1 on error.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Enable I2C by raspi-config (Interface Options &gt; I2C), find address by i2cdetect -y 1. Open one handle per slave.</div></div></div>
+<div class="node" id="I2C_write"><img src="img/HwRaspiZero_I2C_write.png" alt="write symbol" />
+<div class="body"><h3>write(fd, data) <span class="meta">HwRaspiZero.I2C.write</span></h3>
+<div>Writes bytes (array of int 0..255) to I2C slave.</div>
+<div>C++: <code>ok = graphlangI2cWrite(fd, data)</code></div>
+<div>python: <code>ok = graphlang_i2c_write(fd, data)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>I2C device handle from I2C.open.</td></tr><tr><td><i>data</i></td><td>in</td><td>vector&lt;int&gt;</td><td>Bytes to write.</td></tr><tr><td><i>ok</i></td><td>out</td><td>bool</td><td>True when all bytes were written.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="I2C_read"><img src="img/HwRaspiZero_I2C_read.png" alt="read symbol" />
+<div class="body"><h3>read(fd, count) <span class="meta">HwRaspiZero.I2C.read</span></h3>
+<div>Reads count bytes from I2C slave.</div>
+<div>C++: <code>data = graphlangI2cRead(fd, count)</code></div>
+<div>python: <code>data = graphlang_i2c_read(fd, count)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>I2C device handle from I2C.open.</td></tr><tr><td><i>count</i></td><td>in</td><td>int</td><td>Count of bytes.</td></tr><tr><td><i>data</i></td><td>out</td><td>vector&lt;int&gt;</td><td>Received bytes (empty on error).</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="I2C_writeReg"><img src="img/HwRaspiZero_I2C_writeReg.png" alt="writeReg symbol" />
+<div class="body"><h3>writeReg(fd, reg, value) <span class="meta">HwRaspiZero.I2C.writeReg</span></h3>
+<div>Writes one byte value into slave register (sends 2 bytes: reg, value).</div>
+<div>C++: <code>ok = graphlangI2cWriteReg(fd, reg, value)</code></div>
+<div>python: <code>ok = graphlang_i2c_write_reg(fd, reg, value)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>I2C device handle from I2C.open.</td></tr><tr><td><i>reg</i></td><td>in</td><td>int</td><td>Register address.</td></tr><tr><td><i>value</i></td><td>in</td><td>int</td><td>Byte value 0..255.</td></tr><tr><td><i>ok</i></td><td>out</td><td>bool</td><td>True when written.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="I2C_readReg"><img src="img/HwRaspiZero_I2C_readReg.png" alt="readReg symbol" />
+<div class="body"><h3>readReg(fd, reg) <span class="meta">HwRaspiZero.I2C.readReg</span></h3>
+<div>Reads one byte from slave register (writes reg, then reads 1 byte). Returns -1 on error.</div>
+<div>C++: <code>value = graphlangI2cReadReg(fd, reg)</code></div>
+<div>python: <code>value = graphlang_i2c_read_reg(fd, reg)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>I2C device handle from I2C.open.</td></tr><tr><td><i>reg</i></td><td>in</td><td>int</td><td>Register address.</td></tr><tr><td><i>value</i></td><td>out</td><td>int</td><td>Register value or -1.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="I2C_close"><img src="img/HwRaspiZero_I2C_close.png" alt="close symbol" />
+<div class="body"><h3>close(fd) <span class="meta">HwRaspiZero.I2C.close</span></h3>
+<div>Closes I2C device handle.</div>
+<div>C++: <code>graphlangI2cClose(fd)</code></div>
+<div>python: <code>graphlang_i2c_close(fd)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>I2C device handle from I2C.open.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<h2 id="SPI">SPI bus <span class="meta">- palette tab RaspiZero_SPI</span></h2>
+<div class="node" id="SPI_open"><img src="img/HwRaspiZero_SPI_open.png" alt="open symbol" />
+<div class="body"><h3>open(device, speedHz, mode) <span class="meta">HwRaspiZero.SPI.open</span></h3>
+<div>Opens SPI device (ie. &quot;/dev/spidev0.0&quot; = CE0, &quot;/dev/spidev0.1&quot; = CE1; MOSI GPIO10, MISO GPIO9, SCLK GPIO11) with clock speed and SPI mode 0..3, 8 bits per word. Returns -1 on error.</div>
+<div>C++: <code>fd = graphlangSpiOpen(device, speedHz, mode)</code></div>
+<div>python: <code>fd = graphlang_spi_open(device, speedHz, mode)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>device</i></td><td>in</td><td>string</td><td>Device path, ie. &quot;/dev/spidev0.0&quot;.</td></tr><tr><td><i>speedHz</i></td><td>in</td><td>int</td><td>Clock in Hz, ie. 1000000.</td></tr><tr><td><i>mode</i></td><td>in</td><td>int</td><td>SPI mode 0..3 (CPOL, CPHA).</td></tr><tr><td><i>fd</i></td><td>out</td><td>int</td><td>Device handle, -1 on error.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Enable SPI by raspi-config (Interface Options &gt; SPI).</div></div></div>
+<div class="node" id="SPI_transfer"><img src="img/HwRaspiZero_SPI_transfer.png" alt="transfer symbol" />
+<div class="body"><h3>transfer(fd, txData) <span class="meta">HwRaspiZero.SPI.transfer</span></h3>
+<div>Full duplex transfer: sends bytes and returns bytes received at same time (same count), chip select is active during whole transfer.</div>
+<div>C++: <code>rxData = graphlangSpiTransfer(fd, txData)</code></div>
+<div>python: <code>rxData = graphlang_spi_transfer(fd, txData)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>SPI device handle from SPI.open.</td></tr><tr><td><i>txData</i></td><td>in</td><td>vector&lt;int&gt;</td><td>Bytes to send (0..255).</td></tr><tr><td><i>rxData</i></td><td>out</td><td>vector&lt;int&gt;</td><td>Received bytes.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> To read n bytes send n dummy bytes (0).</div></div></div>
+<div class="node" id="SPI_close"><img src="img/HwRaspiZero_SPI_close.png" alt="close symbol" />
+<div class="body"><h3>close(fd) <span class="meta">HwRaspiZero.SPI.close</span></h3>
+<div>Closes SPI device handle.</div>
+<div>C++: <code>graphlangSpiClose(fd)</code></div>
+<div>python: <code>graphlang_spi_close(fd)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fd</i></td><td>in</td><td>int</td><td>SPI device handle from SPI.open.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<h2 id="File">Files and directories <span class="meta">- palette tab RaspiZero_File</span></h2>
+<div class="node" id="File_fopenMode"><img src="img/HwRaspiZero_File_fopenMode.png" alt="fopenMode symbol" />
+<div class="body"><h3>fopenMode(fileName, mode) <span class="meta">HwRaspiZero.File.fopenMode</span></h3>
+<div>Opens file with given mode: &quot;r&quot; read, &quot;w&quot; write (new/empty file), &quot;a&quot; append, &quot;r+&quot; read and write. On error prints message and returns null (python None).</div>
+<div>C++: <code>fileRef = [](const std::string&amp; n, const std::string&amp; m){ FILE* f = fopen(n.c_str(), m.c_str()); if (!f) perror((&quot;GraphLang File.open &quot; + n).c_str()); return f; }(fileName, mode)</code></div>
+<div>python: <code>fileRef = graphlang_file_open(fileName, mode)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileName</i></td><td>in</td><td>string</td><td>Path to file.</td></tr><tr><td><i>mode</i></td><td>in</td><td>string</td><td>Open mode, ie. &quot;r&quot;, &quot;w&quot;, &quot;a&quot;. Unconnected = &quot;r&quot;. (optional)</td></tr><tr><td><i>fileRef</i></td><td>out</td><td>FILE*</td><td>File reference, pass it to read/write nodes and close it by File.fclose.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> File.fopen always opens &quot;w+&quot; (overwrites file), use this node to read or append.</div></div></div>
+<div class="node" id="File_writeLine"><img src="img/HwRaspiZero_File_writeLine.png" alt="writeLine symbol" />
+<div class="body"><h3>writeLine(fileRef, text) <span class="meta">HwRaspiZero.File.writeLine</span></h3>
+<div>Writes text and new line character into opened file.</div>
+<div>C++: <code>if (fileRef) { fputs(std::string(text).c_str(), fileRef); fputc(&#x27;\n&#x27;, fileRef); }</code></div>
+<div>python: <code>graphlang_file_write_line(fileRef, text)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileRef</i></td><td>in</td><td>FILE*</td><td>File reference from File.fopenMode or File.fopen.</td></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Text to write.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="File_readLine"><img src="img/HwRaspiZero_File_readLine.png" alt="readLine symbol" />
+<div class="body"><h3>readLine(fileRef) <span class="meta">HwRaspiZero.File.readLine</span></h3>
+<div>Reads one line from opened file (without new line character), returns empty string at end of file.</div>
+<div>C++: <code>line = [](FILE* f){ std::string r; if (!f) return r; int c; while ((c = fgetc(f)) != EOF &amp;&amp; c != &#x27;\n&#x27;){ if (c != &#x27;\r&#x27;) r += (char)c; } return r; }(fileRef)</code></div>
+<div>python: <code>line = graphlang_file_read_line(fileRef)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileRef</i></td><td>in</td><td>FILE*</td><td>File reference from File.fopenMode or File.fopen.</td></tr><tr><td><i>line</i></td><td>out</td><td>string</td><td>Line text.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Read all lines in WhileLoop with File.eof as stop condition.</div></div></div>
+<div class="node" id="File_eof"><img src="img/HwRaspiZero_File_eof.png" alt="eof symbol" />
+<div class="body"><h3>eof(fileRef) <span class="meta">HwRaspiZero.File.eof</span></h3>
+<div>Returns true when there is nothing more to read in file (also when file reference is null).</div>
+<div>C++: <code>eof = [](FILE* f){ if (!f) return true; int c = fgetc(f); if (c == EOF) return true; ungetc(c, f); return false; }(fileRef)</code></div>
+<div>python: <code>eof = graphlang_file_eof(fileRef)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileRef</i></td><td>in</td><td>FILE*</td><td>File reference from File.fopenMode or File.fopen.</td></tr><tr><td><i>eof</i></td><td>out</td><td>bool</td><td>True at end of file.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="File_readAll"><img src="img/HwRaspiZero_File_readAll.png" alt="readAll symbol" />
+<div class="body"><h3>readAll(fileName) <span class="meta">HwRaspiZero.File.readAll</span></h3>
+<div>Reads whole file into string, file is opened and closed inside node. Missing file gives empty string.</div>
+<div>C++: <code>content = [](const std::string&amp; n){ std::ifstream f(n, std::ios::binary); if (!f) { perror((&quot;GraphLang File.readAll &quot; + n).c_str()); return std::string(); } std::stringstream s; s &lt;&lt; f.rdbuf(); return s.str(); }(fileName)</code></div>
+<div>python: <code>content = graphlang_file_read_all(fileName)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileName</i></td><td>in</td><td>string</td><td>Path to file.</td></tr><tr><td><i>content</i></td><td>out</td><td>string</td><td>File content.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="File_writeAll"><img src="img/HwRaspiZero_File_writeAll.png" alt="writeAll symbol" />
+<div class="body"><h3>writeAll(fileName, content) <span class="meta">HwRaspiZero.File.writeAll</span></h3>
+<div>Creates (overwrites) file and writes whole content into it, file is opened and closed inside node.</div>
+<div>C++: <code>ok = [](const std::string&amp; n, const std::string&amp; c){ std::ofstream f(n, std::ios::binary | std::ios::trunc); f &lt;&lt; c; return (bool)f; }(fileName, content)</code></div>
+<div>python: <code>ok = graphlang_file_write_all(fileName, content, &quot;w&quot;)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileName</i></td><td>in</td><td>string</td><td>Path to file.</td></tr><tr><td><i>content</i></td><td>in</td><td>string</td><td>Text to write.</td></tr><tr><td><i>ok</i></td><td>out</td><td>bool</td><td>True when written.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="File_appendText"><img src="img/HwRaspiZero_File_appendText.png" alt="appendText symbol" />
+<div class="body"><h3>appendText(fileName, content) <span class="meta">HwRaspiZero.File.appendText</span></h3>
+<div>Appends content at end of file (file is created when missing), opened and closed inside node, good for log files.</div>
+<div>C++: <code>ok = [](const std::string&amp; n, const std::string&amp; c){ std::ofstream f(n, std::ios::binary | std::ios::app); f &lt;&lt; c; return (bool)f; }(fileName, content)</code></div>
+<div>python: <code>ok = graphlang_file_write_all(fileName, content, &quot;a&quot;)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileName</i></td><td>in</td><td>string</td><td>Path to file.</td></tr><tr><td><i>content</i></td><td>in</td><td>string</td><td>Text to append, add &quot;\n&quot; for new line.</td></tr><tr><td><i>ok</i></td><td>out</td><td>bool</td><td>True when written.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="File_exists"><img src="img/HwRaspiZero_File_exists.png" alt="exists symbol" />
+<div class="body"><h3>exists(path) <span class="meta">HwRaspiZero.File.exists</span></h3>
+<div>Returns true when file or directory exists.</div>
+<div>C++: <code>exists = [](const std::string&amp; p){ std::error_code e; return std::filesystem::exists(p, e); }(path)</code></div>
+<div>python: <code>exists = os.path.exists(path)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>path</i></td><td>in</td><td>string</td><td>Path to file or directory.</td></tr><tr><td><i>exists</i></td><td>out</td><td>bool</td><td>True when exists.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="File_remove"><img src="img/HwRaspiZero_File_remove.png" alt="remove symbol" />
+<div class="body"><h3>remove(path) <span class="meta">HwRaspiZero.File.remove</span></h3>
+<div>Deletes file (not directory), returns true when file was deleted.</div>
+<div>C++: <code>ok = (std::remove(std::string(path).c_str()) == 0)</code></div>
+<div>python: <code>ok = graphlang_file_remove(path)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>path</i></td><td>in</td><td>string</td><td>Path to file.</td></tr><tr><td><i>ok</i></td><td>out</td><td>bool</td><td>True when deleted.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="File_listDir"><img src="img/HwRaspiZero_File_listDir.png" alt="listDir symbol" />
+<div class="body"><h3>listDir(path) <span class="meta">HwRaspiZero.File.listDir</span></h3>
+<div>Returns sorted names of files and directories inside directory.</div>
+<div>C++: <code>names = [](const std::string&amp; p){ std::vector&lt;std::string&gt; r; std::error_code e; for (const auto&amp; item : std::filesystem::directory_iterator(p, e)) r.push_back(item.path().filename().string()); std::sort(r.begin(), r.end()); return r; }(path)</code></div>
+<div>python: <code>names = graphlang_file_list_dir(path)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>path</i></td><td>in</td><td>string</td><td>Directory path, ie. &quot;.&quot;.</td></tr><tr><td><i>names</i></td><td>out</td><td>vector&lt;string&gt;</td><td>Array of names.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="File_mkdir"><img src="img/HwRaspiZero_File_mkdir.png" alt="mkdir symbol" />
+<div class="body"><h3>mkdir(path) <span class="meta">HwRaspiZero.File.mkdir</span></h3>
+<div>Creates directory including parent directories, returns true when directory exists afterwards.</div>
+<div>C++: <code>ok = [](const std::string&amp; p){ std::error_code e; std::filesystem::create_directories(p, e); return std::filesystem::is_directory(p, e); }(path)</code></div>
+<div>python: <code>ok = graphlang_file_mkdir(path)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>path</i></td><td>in</td><td>string</td><td>Directory path.</td></tr><tr><td><i>ok</i></td><td>out</td><td>bool</td><td>True when directory exists.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<p class="meta">Older nodes in this tab are listed in <a href="#older">Older HwRaspiZero nodes</a>: fopen, fwrite, fread, fclose, fileSize.</p>
+<h2 id="String">String manipulation <span class="meta">- palette tab RaspiZero_string</span></h2>
+<div class="node" id="String_concat"><img src="img/HwRaspiZero_String_concat.png" alt="concat symbol" />
+<div class="body"><h3>concat(a, b) <span class="meta">HwRaspiZero.String.concat</span></h3>
+<div>Joins two strings into one (a followed by b).</div>
+<div>C++: <code>result = std::string(a) + std::string(b)</code></div>
+<div>python: <code>result = str(a) + str(b)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>a</i></td><td>in</td><td>string</td><td>First string.</td></tr><tr><td><i>b</i></td><td>in</td><td>string</td><td>Second string.</td></tr><tr><td><i>result</i></td><td>out</td><td>string</td><td>a + b.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Convert numbers to text first by String.to_string or String.formatDouble.</div></div></div>
+<div class="node" id="String_length"><img src="img/HwRaspiZero_String_length.png" alt="length symbol" />
+<div class="body"><h3>length(text) <span class="meta">HwRaspiZero.String.length</span></h3>
+<div>Returns number of characters (bytes) in string.</div>
+<div>C++: <code>length = (int)std::string(text).length()</code></div>
+<div>python: <code>length = len(text)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Input string.</td></tr><tr><td><i>length</i></td><td>out</td><td>int</td><td>String length.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_substring"><img src="img/HwRaspiZero_String_substring.png" alt="substring symbol" />
+<div class="body"><h3>substring(text, start, length) <span class="meta">HwRaspiZero.String.substring</span></h3>
+<div>Returns part of string starting at index start (0 is first character) with given length, negative length means up to end.</div>
+<div>C++: <code>result = [](const std::string&amp; v, int p, int n){ if (p &lt; 0) p = 0; if (p &gt;= (int)v.size()) return std::string(); return v.substr(p, n &lt; 0 ? std::string::npos : (size_t)n); }(text, start, length)</code></div>
+<div>python: <code>result = (text[max(start, 0):] if length &lt; 0 else text[max(start, 0):max(start, 0) + length])</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Input string.</td></tr><tr><td><i>start</i></td><td>in</td><td>int</td><td>Start index, 0 based.</td></tr><tr><td><i>length</i></td><td>in</td><td>int</td><td>Count of characters, -1 = to end.</td></tr><tr><td><i>result</i></td><td>out</td><td>string</td><td>Substring.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_indexOf"><img src="img/HwRaspiZero_String_indexOf.png" alt="indexOf symbol" />
+<div class="body"><h3>indexOf(text, find) <span class="meta">HwRaspiZero.String.indexOf</span></h3>
+<div>Returns index of first occurrence of find in text or -1 when it is not there.</div>
+<div>C++: <code>index = [](const std::string&amp; v, const std::string&amp; f){ size_t p = v.find(f); return p == std::string::npos ? -1 : (int)p; }(text, find)</code></div>
+<div>python: <code>index = text.find(find)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Searched string.</td></tr><tr><td><i>find</i></td><td>in</td><td>string</td><td>String to find.</td></tr><tr><td><i>index</i></td><td>out</td><td>int</td><td>Index or -1.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_contains"><img src="img/HwRaspiZero_String_contains.png" alt="contains symbol" />
+<div class="body"><h3>contains(text, find) <span class="meta">HwRaspiZero.String.contains</span></h3>
+<div>Returns true when text contains find.</div>
+<div>C++: <code>result = (std::string(text).find(find) != std::string::npos)</code></div>
+<div>python: <code>result = (find in text)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Searched string.</td></tr><tr><td><i>find</i></td><td>in</td><td>string</td><td>String to find.</td></tr><tr><td><i>result</i></td><td>out</td><td>bool</td><td>True when found.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_startsWith"><img src="img/HwRaspiZero_String_startsWith.png" alt="startsWith symbol" />
+<div class="body"><h3>startsWith(text, prefix) <span class="meta">HwRaspiZero.String.startsWith</span></h3>
+<div>Returns true when text begins with prefix.</div>
+<div>C++: <code>result = (std::string(text).rfind(prefix, 0) == 0)</code></div>
+<div>python: <code>result = text.startswith(prefix)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Input string.</td></tr><tr><td><i>prefix</i></td><td>in</td><td>string</td><td>Expected beginning.</td></tr><tr><td><i>result</i></td><td>out</td><td>bool</td><td>True when text starts with prefix.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_equals"><img src="img/HwRaspiZero_String_equals.png" alt="equals symbol" />
+<div class="body"><h3>equals(a, b) <span class="meta">HwRaspiZero.String.equals</span></h3>
+<div>Returns true when both strings are same (case sensitive).</div>
+<div>C++: <code>result = (std::string(a) == std::string(b))</code></div>
+<div>python: <code>result = (str(a) == str(b))</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>a</i></td><td>in</td><td>string</td><td>First string.</td></tr><tr><td><i>b</i></td><td>in</td><td>string</td><td>Second string.</td></tr><tr><td><i>result</i></td><td>out</td><td>bool</td><td>True when equal.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_toUpper"><img src="img/HwRaspiZero_String_toUpper.png" alt="toUpper symbol" />
+<div class="body"><h3>toUpper(text) <span class="meta">HwRaspiZero.String.toUpper</span></h3>
+<div>Converts letters to upper case.</div>
+<div>C++: <code>result = [](std::string v){ std::transform(v.begin(), v.end(), v.begin(), [](unsigned char c){ return (char)std::toupper(c); }); return v; }(text)</code></div>
+<div>python: <code>result = text.upper()</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Input string.</td></tr><tr><td><i>result</i></td><td>out</td><td>string</td><td>Upper case string.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_toLower"><img src="img/HwRaspiZero_String_toLower.png" alt="toLower symbol" />
+<div class="body"><h3>toLower(text) <span class="meta">HwRaspiZero.String.toLower</span></h3>
+<div>Converts letters to lower case.</div>
+<div>C++: <code>result = [](std::string v){ std::transform(v.begin(), v.end(), v.begin(), [](unsigned char c){ return (char)std::tolower(c); }); return v; }(text)</code></div>
+<div>python: <code>result = text.lower()</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Input string.</td></tr><tr><td><i>result</i></td><td>out</td><td>string</td><td>Lower case string.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_trim"><img src="img/HwRaspiZero_String_trim.png" alt="trim symbol" />
+<div class="body"><h3>trim(text) <span class="meta">HwRaspiZero.String.trim</span></h3>
+<div>Removes spaces, tabs and line ends from beginning and end of string (ie. line read from file or serial port).</div>
+<div>C++: <code>result = [](const std::string&amp; v){ size_t b = v.find_first_not_of(&quot; \t\r\n&quot;); if (b == std::string::npos) return std::string(); size_t e = v.find_last_not_of(&quot; \t\r\n&quot;); return v.substr(b, e - b + 1); }(text)</code></div>
+<div>python: <code>result = text.strip()</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Input string.</td></tr><tr><td><i>result</i></td><td>out</td><td>string</td><td>Trimmed string.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_replaceAll"><img src="img/HwRaspiZero_String_replaceAll.png" alt="replaceAll symbol" />
+<div class="body"><h3>replaceAll(text, find, replaceWith) <span class="meta">HwRaspiZero.String.replaceAll</span></h3>
+<div>Replaces every occurrence of find in text by replaceWith.</div>
+<div>C++: <code>result = [](std::string v, const std::string&amp; f, const std::string&amp; r){ if (f.empty()) return v; size_t p = 0; while ((p = v.find(f, p)) != std::string::npos){ v.replace(p, f.size(), r); p += r.size(); } return v; }(text, find, replaceWith)</code></div>
+<div>python: <code>result = text.replace(find, replaceWith)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Input string.</td></tr><tr><td><i>find</i></td><td>in</td><td>string</td><td>String to replace.</td></tr><tr><td><i>replaceWith</i></td><td>in</td><td>string</td><td>New string.</td></tr><tr><td><i>result</i></td><td>out</td><td>string</td><td>Result string.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_split"><img src="img/HwRaspiZero_String_split.png" alt="split symbol" />
+<div class="body"><h3>split(text, delimiter) <span class="meta">HwRaspiZero.String.split</span></h3>
+<div>Splits string by delimiter into array of strings (ie. CSV line by &quot;,&quot;).</div>
+<div>C++: <code>parts = [](const std::string&amp; v, const std::string&amp; d){ std::vector&lt;std::string&gt; r; if (d.empty()){ r.push_back(v); return r; } size_t p = 0, n; while ((n = v.find(d, p)) != std::string::npos){ r.push_back(v.substr(p, n - p)); p = n + d.size(); } r.push_back(v.substr(p)); return r; }(text, delimiter)</code></div>
+<div>python: <code>parts = (text.split(delimiter) if len(delimiter) &gt; 0 else [text])</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Input string.</td></tr><tr><td><i>delimiter</i></td><td>in</td><td>string</td><td>Separator.</td></tr><tr><td><i>parts</i></td><td>out</td><td>vector&lt;string&gt;</td><td>Array of parts.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Get one part by ArrayIndex, count of parts by ArraySize.</div></div></div>
+<div class="node" id="String_join"><img src="img/HwRaspiZero_String_join.png" alt="join symbol" />
+<div class="body"><h3>join(parts, delimiter) <span class="meta">HwRaspiZero.String.join</span></h3>
+<div>Joins array of strings into one string, delimiter is put between items.</div>
+<div>C++: <code>result = [](const std::vector&lt;std::string&gt;&amp; items, const std::string&amp; d){ std::string r; for (size_t i = 0; i &lt; items.size(); i++){ if (i &gt; 0) r += d; r += items[i]; } return r; }(parts, delimiter)</code></div>
+<div>python: <code>result = str(delimiter).join(str(item) for item in parts)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>parts</i></td><td>in</td><td>vector&lt;string&gt;</td><td>Array of strings.</td></tr><tr><td><i>delimiter</i></td><td>in</td><td>string</td><td>Separator.</td></tr><tr><td><i>result</i></td><td>out</td><td>string</td><td>Joined string.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_toInt"><img src="img/HwRaspiZero_String_toInt.png" alt="toInt symbol" />
+<div class="body"><h3>toInt(text) <span class="meta">HwRaspiZero.String.toInt</span></h3>
+<div>Converts text to integer, invalid text gives 0 (C atoi).</div>
+<div>C++: <code>value = std::atoi(std::string(text).c_str())</code></div>
+<div>python: <code>value = graphlang_str_to_int(text)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Text with number.</td></tr><tr><td><i>value</i></td><td>out</td><td>int</td><td>Integer value.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_toDouble"><img src="img/HwRaspiZero_String_toDouble.png" alt="toDouble symbol" />
+<div class="body"><h3>toDouble(text) <span class="meta">HwRaspiZero.String.toDouble</span></h3>
+<div>Converts text to real number, invalid text gives 0.0 (C atof).</div>
+<div>C++: <code>value = std::atof(std::string(text).c_str())</code></div>
+<div>python: <code>value = graphlang_str_to_double(text)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>in</td><td>string</td><td>Text with number.</td></tr><tr><td><i>value</i></td><td>out</td><td>double</td><td>Real value.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="String_formatDouble"><img src="img/HwRaspiZero_String_formatDouble.png" alt="formatDouble symbol" />
+<div class="body"><h3>formatDouble(value, decimals) <span class="meta">HwRaspiZero.String.formatDouble</span></h3>
+<div>Converts real number to text with fixed number of decimal places, ie. 3.14159 with 2 decimals gives &quot;3.14&quot;.</div>
+<div>C++: <code>text = [](double v, int d){ char buffer[64]; std::snprintf(buffer, sizeof(buffer), &quot;%.*f&quot;, d, v); return std::string(buffer); }(value, decimals)</code></div>
+<div>python: <code>text = (&quot;%.*f&quot; % (decimals, value))</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>double</td><td>Number.</td></tr><tr><td><i>decimals</i></td><td>in</td><td>int</td><td>Decimal places.</td></tr><tr><td><i>text</i></td><td>out</td><td>string</td><td>Formatted text.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<p class="meta">Older nodes in this tab are listed in <a href="#older">Older HwRaspiZero nodes</a>: to_string.</p>
+<h2 id="Random">Random numbers <span class="meta">- palette tab RaspiZero_Random</span></h2>
+<div class="node" id="Random_seed"><img src="img/HwRaspiZero_Random_seed.png" alt="seed symbol" />
+<div class="body"><h3>seed(seed) <span class="meta">HwRaspiZero.Random.seed</span></h3>
+<div>Initializes pseudo random generator with given seed, same seed gives same sequence of numbers.</div>
+<div>C++: <code>srand((unsigned int)(seed))</code></div>
+<div>python: <code>random.seed(seed)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>seed</i></td><td>in</td><td>int</td><td>Seed value.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Use seedTime once at program start for different numbers in every run.</div></div></div>
+<div class="node" id="Random_seedTime"><img src="img/HwRaspiZero_Random_seedTime.png" alt="seedTime symbol" />
+<div class="body"><h3>seedTime() <span class="meta">HwRaspiZero.Random.seedTime</span></h3>
+<div>Initializes pseudo random generator from current time, numbers differ in every program run.</div>
+<div>C++: <code>srand((unsigned int)time(nullptr))</code></div>
+<div>python: <code>random.seed()</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="Random_randomInt"><img src="img/HwRaspiZero_Random_randomInt.png" alt="randomInt symbol" />
+<div class="body"><h3>randomInt(min, max) <span class="meta">HwRaspiZero.Random.randomInt</span></h3>
+<div>Returns pseudo random integer in range min..max-1 (max is exclusive). When max &lt;= min returns min.</div>
+<div>C++: <code>result = ((max) &gt; (min) ? (min) + rand() % ((max) - (min)) : (min))</code></div>
+<div>python: <code>result = (random.randrange(min, max) if max &gt; min else min)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>min</i></td><td>in</td><td>int</td><td>Lowest value (inclusive).</td></tr><tr><td><i>max</i></td><td>in</td><td>int</td><td>Upper bound (exclusive).</td></tr><tr><td><i>result</i></td><td>out</td><td>int</td><td>Random integer.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="Random_randomDouble"><img src="img/HwRaspiZero_Random_randomDouble.png" alt="randomDouble symbol" />
+<div class="body"><h3>randomDouble(min, max) <span class="meta">HwRaspiZero.Random.randomDouble</span></h3>
+<div>Returns pseudo random real number in range min..max.</div>
+<div>C++: <code>result = ((min) + ((max) - (min)) * (rand() / (RAND_MAX + 1.0)))</code></div>
+<div>python: <code>result = random.uniform(min, max)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>min</i></td><td>in</td><td>double</td><td>Lowest value.</td></tr><tr><td><i>max</i></td><td>in</td><td>double</td><td>Highest value.</td></tr><tr><td><i>result</i></td><td>out</td><td>double</td><td>Random number.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="Random_randomBool"><img src="img/HwRaspiZero_Random_randomBool.png" alt="randomBool symbol" />
+<div class="body"><h3>randomBool() <span class="meta">HwRaspiZero.Random.randomBool</span></h3>
+<div>Returns true or false with same probability (coin flip).</div>
+<div>C++: <code>result = (rand() % 2 == 1)</code></div>
+<div>python: <code>result = (random.random() &lt; 0.5)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>result</i></td><td>out</td><td>bool</td><td>Random boolean.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<h2 id="Time">Time <span class="meta">- palette tab RaspiZero_Time</span></h2>
+<div class="node" id="Time_delayMs"><img src="img/HwRaspiZero_Time_delayMs.png" alt="delayMs symbol" />
+<div class="body"><h3>delayMs(ms) <span class="meta">HwRaspiZero.Time.delayMs</span></h3>
+<div>Stops program for given number of milliseconds.</div>
+<div>C++: <code>usleep((useconds_t)(ms) * 1000U)</code></div>
+<div>python: <code>time.sleep(ms / 1000.0)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>ms</i></td><td>in</td><td>int</td><td>Wait time in milliseconds.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Use errorIn/errorOut wires to place delay exactly between other nodes.</div></div></div>
+<div class="node" id="Time_millis"><img src="img/HwRaspiZero_Time_millis.png" alt="millis symbol" />
+<div class="body"><h3>millis() <span class="meta">HwRaspiZero.Time.millis</span></h3>
+<div>Returns milliseconds from monotonic clock (time since boot), use difference of two values to measure duration.</div>
+<div>C++: <code>ms = (int64_t)std::chrono::duration_cast&lt;std::chrono::milliseconds&gt;(std::chrono::steady_clock::now().time_since_epoch()).count()</code></div>
+<div>python: <code>ms = int(time.monotonic() * 1000)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>ms</i></td><td>out</td><td>int64_t</td><td>Milliseconds.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="Time_micros"><img src="img/HwRaspiZero_Time_micros.png" alt="micros symbol" />
+<div class="body"><h3>micros() <span class="meta">HwRaspiZero.Time.micros</span></h3>
+<div>Returns microseconds from monotonic clock (time since boot).</div>
+<div>C++: <code>us = (int64_t)std::chrono::duration_cast&lt;std::chrono::microseconds&gt;(std::chrono::steady_clock::now().time_since_epoch()).count()</code></div>
+<div>python: <code>us = int(time.monotonic() * 1000000)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>us</i></td><td>out</td><td>int64_t</td><td>Microseconds.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="Time_timestamp"><img src="img/HwRaspiZero_Time_timestamp.png" alt="timestamp symbol" />
+<div class="body"><h3>timestamp() <span class="meta">HwRaspiZero.Time.timestamp</span></h3>
+<div>Returns current local date and time as text YYYY-MM-DD HH:MM:SS, useful for log files.</div>
+<div>C++: <code>text = [](){ std::time_t now = std::time(nullptr); char buffer[32]; std::strftime(buffer, sizeof(buffer), &quot;%Y-%m-%d %H:%M:%S&quot;, std::localtime(&amp;now)); return std::string(buffer); }()</code></div>
+<div>python: <code>text = time.strftime(&quot;%Y-%m-%d %H:%M:%S&quot;)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>text</i></td><td>out</td><td>string</td><td>Date and time text.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<p class="meta">Older nodes in this tab are listed in <a href="#older">Older HwRaspiZero nodes</a>: waitUntilNextMs.</p>
+<h2 id="Console">Console <span class="meta">- palette tab RaspiZero_Console</span></h2>
+<div class="node" id="Console_print"><img src="img/HwRaspiZero_Console_print.png" alt="print symbol" />
+<div class="body"><h3>print(value) <span class="meta">HwRaspiZero.Console.print</span></h3>
+<div>Prints value to console without new line (Console.output adds new line), output is flushed immediately.</div>
+<div>C++: <code>std::cout &lt;&lt; value &lt;&lt; std::flush</code></div>
+<div>python: <code>print(value, end=&quot;&quot;, flush=True)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>polymorphic</td><td>Value to print (number, string, bool).</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> For arrays use Console.output.</div></div></div>
+<div class="node" id="Console_readLine"><img src="img/HwRaspiZero_Console_readLine.png" alt="readLine symbol" />
+<div class="body"><h3>readLine() <span class="meta">HwRaspiZero.Console.readLine</span></h3>
+<div>Waits until user writes line into console (stdin) and returns it without new line.</div>
+<div>C++: <code>std::getline(std::cin, line)</code></div>
+<div>python: <code>line = input()</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>line</i></td><td>out</td><td>string</td><td>Text written by user.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Combine with String.toInt / String.toDouble to read numbers.</div></div></div>
+<p class="meta">Older nodes in this tab are listed in <a href="#older">Older HwRaspiZero nodes</a>: output.</p>
+<h2 id="constants">Constants <span class="meta">- palette tab RaspiZero_Constants</span></h2>
+<div class="node" id="GpioMode"><div class="body"><h3>GpioMode <span class="meta">HwRaspiZero.IO.Constants.GpioMode</span></h3><div>Constant selector for <code>Gpio.mode</code>, double click to choose: <code>GPIO_OUTPUT</code> (1), <code>GPIO_INPUT</code> (0), <code>GPIO_INPUT_PULLUP</code> (2), <code>GPIO_INPUT_PULLDOWN</code> (3). The constant name is written into the code, it is defined by the GPIO helper (C++ <code>const int</code>, python module variable).</div></div></div>
+<h2 id="older">Older HwRaspiZero nodes</h2>
+<p>These nodes existed before the library was completed and keep their original ports. <code>fread</code> and <code>fileSize</code> got python translation and their C++ was fixed (local variables are in own block, so the node can be used more times in one diagram).</p>
+<div class="node" id="old_output"><img src="img/HwRaspiZero_Console_output.png" alt="output symbol" />
+<div class="body"><h3>output(value) <span class="meta">HwRaspiZero.Console.output</span></h3>
+<div>Prints value and new line. 1D arrays (vector) are printed as [a, b, c].</div>
+<div>C++: <code>std::cout &lt;&lt; value &lt;&lt; std::endl;</code></div>
+<div>python: <code>print(value)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>Port</i></td><td>in</td><td>any</td><td>Value to print.</td></tr></table></div></div>
+<div class="node" id="old_fopen"><img src="img/HwRaspiZero_File_fopen.png" alt="fopen symbol" />
+<div class="body"><h3>fopen(fileName) <span class="meta">HwRaspiZero.File.fopen</span></h3>
+<div>Opens file for writing, always mode &quot;w+&quot; (existing content is deleted). Use fopenMode to read or append.</div>
+<div>C++: <code>FILE* f = fopen(name.c_str(), "w+");</code></div>
+<div>python: <code>open(name, &quot;w+&quot;)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileName</i></td><td>in</td><td>string</td><td>Path to file.</td></tr><tr><td><i>fileRef</i></td><td>out</td><td>FILE*</td><td>File reference.</td></tr></table></div></div>
+<div class="node" id="old_fwrite"><img src="img/HwRaspiZero_File_fwrite.png" alt="fwrite symbol" />
+<div class="body"><h3>fwrite(fileRef, stringToWrite) <span class="meta">HwRaspiZero.File.fwrite</span></h3>
+<div>Writes string into opened file (no new line added, use writeLine for lines).</div>
+<div>C++: <code>fwrite(s.data(), sizeof(char), s.length(), f);</code></div>
+<div>python: <code>f.write(str(s))</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileRef</i></td><td>in</td><td>FILE*</td><td>File reference.</td></tr><tr><td><i>stringToWrite</i></td><td>in</td><td>string</td><td>Text.</td></tr></table></div></div>
+<div class="node" id="old_fread"><img src="img/HwRaspiZero_File_fread.png" alt="fread symbol" />
+<div class="body"><h3>fread(fileRef, bytesCountToRead) <span class="meta">HwRaspiZero.File.fread</span></h3>
+<div>Reads up to given count of bytes from opened file.</div>
+<div>C++: <code>std::string buf(n, 0); buf.resize(fread(&amp;buf[0], 1, n, f));</code></div>
+<div>python: <code>f.read(n)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileRef</i></td><td>in</td><td>FILE*</td><td>File reference.</td></tr><tr><td><i>bytesCountToRead</i></td><td>in</td><td>int</td><td>Maximum count of bytes.</td></tr><tr><td><i>fileContent</i></td><td>out</td><td>string</td><td>Read text.</td></tr></table></div></div>
+<div class="node" id="old_fclose"><img src="img/HwRaspiZero_File_fclose.png" alt="fclose symbol" />
+<div class="body"><h3>fclose(fileRef) <span class="meta">HwRaspiZero.File.fclose</span></h3>
+<div>Closes opened file, always close files you opened (data are written to disk).</div>
+<div>C++: <code>fclose(f);</code></div>
+<div>python: <code>f.close()</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileRef</i></td><td>in</td><td>FILE*</td><td>File reference.</td></tr></table></div></div>
+<div class="node" id="old_fileSize"><img src="img/HwRaspiZero_File_fileSize.png" alt="fileSize symbol" />
+<div class="body"><h3>fileSize(fileRef) <span class="meta">HwRaspiZero.File.fileSize</span></h3>
+<div>Returns size of opened file in bytes, read/write position is kept.</div>
+<div>C++: <code>fseek + ftell, position restored</code></div>
+<div>python: <code>os.fstat(f.fileno()).st_size</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>fileRef</i></td><td>in</td><td>FILE*</td><td>File reference.</td></tr><tr><td><i>fileSize</i></td><td>out</td><td>uint</td><td>Size in bytes.</td></tr></table></div></div>
+<div class="node" id="old_to_string"><img src="img/HwRaspiZero_String_to_string.png" alt="to_string symbol" />
+<div class="body"><h3>to_string(value) <span class="meta">HwRaspiZero.String.to_string</span></h3>
+<div>Converts number to string.</div>
+<div>C++: <code>out = std::to_string(value);</code></div>
+<div>python: <code>out = str(value)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>in1</i></td><td>in</td><td>number</td><td>Value.</td></tr><tr><td><i>out1</i></td><td>out</td><td>string</td><td>Text.</td></tr></table></div></div>
+<div class="node" id="old_waitUntilNextMs"><img src="img/HwRaspiZero_Time_waitUntilNextMs.png" alt="waitUntilNextMs symbol" />
+<div class="body"><h3>waitUntilNextMs(us) <span class="meta">HwRaspiZero.Time.waitUntilNextMs</span></h3>
+<div>Waits given number of MICROseconds (usleep), name is historical. For milliseconds use delayMs.</div>
+<div>C++: <code>usleep(us);</code></div>
+<div>python: <code>time.sleep(us / 1000000.0)</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>in1</i></td><td>in</td><td>int</td><td>Wait time in microseconds.</td></tr></table></div></div>
+<div class="note"><b>HwRaspiZero.IO.Digital.*</b> (pinMode, digitalWrite, digitalRead) and <b>IO.Analog.*</b> generate Arduino API calls; they are used by the Arduino blink demos and do not compile on the Raspberry Pi. On the Pi use <a href="#Gpio">IO.Gpio</a>. <code>String.replace</code>/<code>replace2</code> call <code>std::string::replace</code> with Arduino arguments, use <a href="#String_replaceAll">String.replaceAll</a>. <code>File.OpenFolderNode</code>/<code>SearchDirectoryNode</code> are placeholders, use <a href="#File_listDir">File.listDir</a> and <a href="#File_exists">File.exists</a>.</div>
+
+</main>
+</div>
+</body>
+</html>

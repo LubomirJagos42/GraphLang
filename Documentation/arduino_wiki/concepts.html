@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concepts - GraphLang Arduino wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Arduino wiki</a>
+<a href="index.html">Home</a>
+<a href="getting_started.html">Getting started</a>
+<a href="concepts.html" class="active">Concepts</a>
+<div class="sub"><a href="#setup-loop">setup() and loop()</a><a href="#order">Execution order</a><a href="#constants">Constant selectors</a><a href="#interrupts">Interrupts</a><a href="#types">Datatypes</a><a href="#python">Python</a><a href="#arrays">Arrays</a></div>
+<a href="nodes.html">Node reference</a>
+<a href="examples.html">Examples & wiring</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a></div>
+</nav>
+<main>
+<h1>Concepts</h1>
+
+<h2 id="setup-loop">setup() and loop()</h2>
+<p>An Arduino sketch has <code>setup()</code> (runs once) and <code>loop()</code> (repeats). GraphLang generates the whole schematic into <code>setup()</code>:
+nodes outside of loops are the "setup" part, a <b>While loop</b> with constant <code>false</code> on its stop terminal is the "loop" part.
+<code>loop()</code> stays empty and is never reached.</p>
+
+<h2 id="order">Execution order and error wires</h2>
+<p>GraphLang is dataflow: a node runs when all its inputs are ready. Hardware calls such as <code>pinMode</code>, <code>digitalWrite</code> or <code>delay</code>
+often have no data between them, so their order would be undefined. Every Arduino node with side effects therefore has yellow
+<i>errorIn</i> / <i>errorOut</i> ports (<i>error_in</i> / <i>error_out</i> on <code>delay</code>). Chain them in the order the calls must run.</p>
+<ul>
+<li>A wire from a node outside a loop into a node inside it makes a tunnel; the outside node runs first. Use this to run <code>Serial.begin</code> / <code>pinMode</code> before the loop.</li>
+<li>A wire from the last node of one For loop to the first node of a second one makes the loops run one after another (see <a href="examples.html#Analog_Fading">Fading</a>).</li>
+<li>Pure functions (Math, Bits, Random.random) have no error ports; their data wires define the order.</li>
+</ul>
+
+<h2 id="constants">Constant selectors</h2>
+<p>Arduino constants (<code>OUTPUT</code>, <code>HIGH</code>, <code>RISING</code>, <code>MSBFIRST</code>, <code>HEX</code>, <code>A0</code>, <code>LED_BUILTIN</code> ...) are placed with
+selector nodes from the <code>Arduino_Constants</code> tab; double click to choose a value. Their value is written directly into the call,
+e.g. <code>pinMode(13, OUTPUT)</code>. This matters on boards whose core uses enums (STM32, UNO R4, Nano 33): there an <code>int</code> variable would not compile.
+Numbers can be given by ordinary blue constants (<code>13</code>, <code>1000</code>).</p>
+
+<h2 id="interrupts">Interrupts</h2>
+<p><code>attachInterrupt</code> needs a function (ISR). The <b>attachInterrupt</b> node generates one for you: a global <code>volatile unsigned long</code> counter and a handler that increments it.
+The node outputs a pointer to the counter; <b>readCounter</b> reads it safely (interrupts are disabled for the copy).</p>
+<pre>volatile unsigned long interruptCounter_1 = 0;
+void interruptHandler_1(){ interruptCounter_1++; }
+...
+attachInterrupt(digitalPinToInterrupt(2), interruptHandler_1, FALLING); counter = &amp;interruptCounter_1;
+...
+noInterrupts(); count = *counter; interrupts();</pre>
+
+<h2 id="types">Datatypes</h2>
+<table>
+<tr><th>Port datatype</th><th>C++</th><th>Used by</th></tr>
+<tr><td>int</td><td>int (16 bit on AVR)</td><td>pins, digital/analog values</td></tr>
+<tr><td>long, unsigned long</td><td>32 bit</td><td>map, constrain, millis, micros, pulseIn</td></tr>
+<tr><td>uint</td><td>unsigned int</td><td>delay, tone frequency</td></tr>
+<tr><td>double / float</td><td>float (AVR double = float)</td><td>pow, sqrt, voltage math</td></tr>
+<tr><td>String</td><td>Arduino String</td><td>text constants, Serial.readString</td></tr>
+<tr><td>polymorphic</td><td>any</td><td>Serial.print, Serial.write</td></tr>
+</table>
+
+<h2 id="python">Python translation</h2>
+<p>Math, Bits, Random, Time and Serial.print nodes also translate to Python (for testing logic on PC). Hardware nodes produce a comment
+<code># ... is Arduino only</code> and outputs get value 0.</p>
+
+<h2 id="arrays">Arrays</h2>
+<p>GraphLang arrays generate <code>std::vector</code>, which is not available on AVR boards (Uno, Nano, Mega). For AVR keep the program without arrays
+(that is why the examples use <i>tonePitchFollower</i> instead of <i>toneMelody</i>). 32 bit boards (STM32, ESP32) support it.</p>
+
+</main>
+</div>
+</body>
+</html>

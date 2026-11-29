@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Node reference - GraphLang Arduino wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Arduino wiki</a>
+<a href="index.html">Home</a>
+<a href="getting_started.html">Getting started</a>
+<a href="concepts.html">Concepts</a>
+<a href="nodes.html" class="active">Node reference</a>
+<div class="sub"><a href="#IO_Digital">Digital I/O</a><a href="#IO_Analog">Analog I/O</a><a href="#IO_Advanced">Advanced I/O</a><a href="#Interrupts">Interrupts</a><a href="#Time">Time</a><a href="#Math">Math</a><a href="#Random">Random numbers</a><a href="#Bits">Bits and bytes</a><a href="#Serial">Serial communication</a><a href="#constants">Constants</a><a href="#other">Serial begin/println</a></div>
+<a href="examples.html">Examples & wiring</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a></div>
+</nav>
+<main>
+<h1>Node reference</h1>
+<p class="meta">Generated from the node definitions. Port names are shown in <i>italics</i>; optional ports may stay unconnected.</p>
+<div class="toc"><ul><li><a href="#IO_Digital">Digital I/O</a></li><li><a href="#IO_Analog">Analog I/O</a></li><li><a href="#IO_Advanced">Advanced I/O</a></li><li><a href="#Interrupts">Interrupts</a></li><li><a href="#Time">Time</a></li><li><a href="#Math">Math</a></li><li><a href="#Random">Random numbers</a></li><li><a href="#Bits">Bits and bytes</a></li><li><a href="#Serial">Serial communication</a></li><li><a href="#constants">Constants</a></li><li><a href="#other">Serial.begin / println, String</a></li></ul></div><h2 id="IO_Digital">Digital I/O <span class="meta">- palette tab Arduino_Digital</span></h2>
+<div class="node" id="pinMode"><img src="img/HwArduino_IO_Digital_pinMode.png" alt="pinMode symbol" />
+<div class="body"><h3>pinMode <span class="meta">HwArduino.IO.Digital.pinMode</span></h3>
+<div>Configures pin to behave as INPUT, OUTPUT or INPUT_PULLUP (see HwArduino.IO.Constants.PinMode).</div>
+<div>C++: <code>pinMode(pin, mode);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>Arduino pin number, e.g. 13, LED_BUILTIN, A0 (use ArduinoDigitalPin / ArduinoAnalogPin selector).</td></tr><tr><td><i>mode</i></td><td>in</td><td>int</td><td>INPUT, OUTPUT or INPUT_PULLUP (PinMode selector).</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Call once before loop for every pin used by digitalWrite/digitalRead; INPUT_PULLUP reads HIGH when button is open.</div></div></div>
+<div class="node" id="digitalWrite"><img src="img/HwArduino_IO_Digital_digitalWrite.png" alt="digitalWrite symbol" />
+<div class="body"><h3>digitalWrite <span class="meta">HwArduino.IO.Digital.digitalWrite</span></h3>
+<div>Writes HIGH or LOW value to digital pin (see HwArduino.IO.Constants.PinState).</div>
+<div>C++: <code>digitalWrite(pin, value);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>Arduino pin number, e.g. 13, LED_BUILTIN, A0 (use ArduinoDigitalPin / ArduinoAnalogPin selector).</td></tr><tr><td><i>value</i></td><td>in</td><td>int</td><td>HIGH or LOW (PinState selector), also 1/0 or bool.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Pin must be OUTPUT (pinMode). LED: pin -&gt; 220 ohm resistor -&gt; LED anode, cathode -&gt; GND.</div></div></div>
+<div class="node" id="digitalRead"><img src="img/HwArduino_IO_Digital_digitalRead.png" alt="digitalRead symbol" />
+<div class="body"><h3>digitalRead <span class="meta">HwArduino.IO.Digital.digitalRead</span></h3>
+<div>Reads value from digital pin, returns HIGH or LOW.</div>
+<div>C++: <code>value = digitalRead(pin);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>Arduino pin number, e.g. 13, LED_BUILTIN, A0 (use ArduinoDigitalPin / ArduinoAnalogPin selector).</td></tr><tr><td><i>value</i></td><td>out</td><td>int</td><td>HIGH (1) or LOW (0).</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Unconnected (floating) input reads random values, use INPUT_PULLUP or external 10k resistor.</div></div></div>
+<h2 id="IO_Analog">Analog I/O <span class="meta">- palette tab Arduino_Analog</span></h2>
+<div class="node" id="analogRead"><img src="img/HwArduino_IO_Analog_analogRead.png" alt="analogRead symbol" />
+<div class="body"><h3>analogRead <span class="meta">HwArduino.IO.Analog.analogRead</span></h3>
+<div>Reads value from analog pin (ADC), 0..1023 for 10 bit resolution on AVR boards.</div>
+<div>C++: <code>value = analogRead(pin);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>Analog pin A0..A7 (ArduinoAnalogPin selector).</td></tr><tr><td><i>value</i></td><td>out</td><td>int</td><td>0..1023 on AVR (10 bit), 0V..reference voltage.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Potentiometer: outer legs to 5V and GND, middle leg (wiper) to A0.</div></div></div>
+<div class="node" id="analogWrite"><img src="img/HwArduino_IO_Analog_analogWrite.png" alt="analogWrite symbol" />
+<div class="body"><h3>analogWrite <span class="meta">HwArduino.IO.Analog.analogWrite</span></h3>
+<div>Writes analog value (PWM duty cycle 0..255, DAC on boards with DAC) to pin.</div>
+<div>C++: <code>analogWrite(pin, value);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>PWM pin (marked ~, Uno: 3, 5, 6, 9, 10, 11).</td></tr><tr><td><i>value</i></td><td>in</td><td>int</td><td>Duty cycle 0 (always off) .. 255 (always on).</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> No pinMode needed. Use LED with 220 ohm resistor on PWM pin to see brightness.</div></div></div>
+<div class="node" id="analogReference"><img src="img/HwArduino_IO_Analog_analogReference.png" alt="analogReference symbol" />
+<div class="body"><h3>analogReference <span class="meta">HwArduino.IO.Analog.analogReference</span></h3>
+<div>Configures reference voltage used for analog input (see HwArduino.IO.Constants.AnalogReference, values are board specific).</div>
+<div>C++: <code>analogReference(type);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>type</i></td><td>in</td><td>int</td><td>Reference name (AnalogReference selector): AVR DEFAULT/INTERNAL/EXTERNAL, SAMD/STM32 AR_DEFAULT...</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Never apply voltage to AREF when internal reference is selected.</div></div></div>
+<div class="node" id="analogReadResolution"><img src="img/HwArduino_IO_Analog_analogReadResolution.png" alt="analogReadResolution symbol" />
+<div class="body"><h3>analogReadResolution <span class="meta">HwArduino.IO.Analog.analogReadResolution</span></h3>
+<div>Sets size in bits of value returned by analogRead() (SAMD, Due, STM32, Renesas boards, not AVR).</div>
+<div>C++: <code>analogReadResolution(bits);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>bits</i></td><td>in</td><td>int</td><td>Resolution 1..32 bits, hardware usually 10 or 12.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Not available on AVR (Uno, Nano).</div></div></div>
+<div class="node" id="analogWriteResolution"><img src="img/HwArduino_IO_Analog_analogWriteResolution.png" alt="analogWriteResolution symbol" />
+<div class="body"><h3>analogWriteResolution <span class="meta">HwArduino.IO.Analog.analogWriteResolution</span></h3>
+<div>Sets resolution in bits of analogWrite() (SAMD, Due, STM32, Renesas boards, not AVR).</div>
+<div>C++: <code>analogWriteResolution(bits);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>bits</i></td><td>in</td><td>int</td><td>Resolution 1..32 bits, default 8 (0..255).</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Not available on AVR (Uno, Nano).</div></div></div>
+<h2 id="IO_Advanced">Advanced I/O <span class="meta">- palette tab Arduino_Advanced</span></h2>
+<div class="node" id="tone"><img src="img/HwArduino_IO_Advanced_tone.png" alt="tone symbol" />
+<div class="body"><h3>tone <span class="meta">HwArduino.IO.Advanced.tone</span></h3>
+<div>Generates square wave of given frequency [Hz] on pin, optional duration [ms] (without it tone plays until noTone()).</div>
+<div>C++: <code>tone(pin, frequency, duration);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>Arduino pin number, e.g. 13, LED_BUILTIN, A0 (use ArduinoDigitalPin / ArduinoAnalogPin selector).</td></tr><tr><td><i>frequency</i></td><td>in</td><td>uint</td><td>Frequency in Hz, min 31 Hz on AVR.</td></tr><tr><td><i>duration</i> (optional)</td><td>in</td><td>unsigned long</td><td>Length in milliseconds.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Passive buzzer or 8 ohm speaker with 100 ohm resistor between pin and GND. Only one tone at a time, it disturbs PWM on pins 3 and 11 (Uno).</div></div></div>
+<div class="node" id="noTone"><img src="img/HwArduino_IO_Advanced_noTone.png" alt="noTone symbol" />
+<div class="body"><h3>noTone <span class="meta">HwArduino.IO.Advanced.noTone</span></h3>
+<div>Stops square wave generated by tone() on pin.</div>
+<div>C++: <code>noTone(pin);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>Arduino pin number, e.g. 13, LED_BUILTIN, A0 (use ArduinoDigitalPin / ArduinoAnalogPin selector).</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Use when tone() was started without duration.</div></div></div>
+<div class="node" id="pulseIn"><img src="img/HwArduino_IO_Advanced_pulseIn.png" alt="pulseIn symbol" />
+<div class="body"><h3>pulseIn <span class="meta">HwArduino.IO.Advanced.pulseIn</span></h3>
+<div>Measures length of pulse (HIGH or LOW) on pin in microseconds, 0 when timeout [us] (default 1 s) elapsed.</div>
+<div>C++: <code>duration = pulseIn(pin, value, timeout);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>Arduino pin number, e.g. 13, LED_BUILTIN, A0 (use ArduinoDigitalPin / ArduinoAnalogPin selector).</td></tr><tr><td><i>value</i></td><td>in</td><td>int</td><td>HIGH or LOW, type of pulse to measure (PinState selector).</td></tr><tr><td><i>timeout</i> (optional)</td><td>in</td><td>unsigned long</td><td>Microseconds to wait for pulse start, default 1000000.</td></tr><tr><td><i>duration</i></td><td>out</td><td>unsigned long</td><td>Pulse length in microseconds, 0 on timeout.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Ultrasonic sensor: distance cm = duration / 58.</div></div></div>
+<div class="node" id="pulseInLong"><img src="img/HwArduino_IO_Advanced_pulseInLong.png" alt="pulseInLong symbol" />
+<div class="body"><h3>pulseInLong <span class="meta">HwArduino.IO.Advanced.pulseInLong</span></h3>
+<div>Same as pulseIn() but works with interrupts and is better for long pulses, uses micros().</div>
+<div>C++: <code>duration = pulseInLong(pin, value, timeout);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>Arduino pin number, e.g. 13, LED_BUILTIN, A0 (use ArduinoDigitalPin / ArduinoAnalogPin selector).</td></tr><tr><td><i>value</i></td><td>in</td><td>int</td><td>HIGH or LOW (PinState selector).</td></tr><tr><td><i>timeout</i> (optional)</td><td>in</td><td>unsigned long</td><td>Microseconds to wait for pulse start.</td></tr><tr><td><i>duration</i></td><td>out</td><td>unsigned long</td><td>Pulse length in microseconds, 0 on timeout.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Interrupts must be enabled, not suitable for very short pulses (&lt; 10 us).</div></div></div>
+<div class="node" id="shiftOut"><img src="img/HwArduino_IO_Advanced_shiftOut.png" alt="shiftOut symbol" />
+<div class="body"><h3>shiftOut <span class="meta">HwArduino.IO.Advanced.shiftOut</span></h3>
+<div>Shifts out byte one bit at a time on dataPin with clock pulse on clockPin, bitOrder MSBFIRST or LSBFIRST (see HwArduino.IO.Constants.BitOrder).</div>
+<div>C++: <code>shiftOut(dataPin, clockPin, bitOrder, value);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>dataPin</i></td><td>in</td><td>int</td><td>Pin connected to serial data input of shift register (74HC595 DS).</td></tr><tr><td><i>clockPin</i></td><td>in</td><td>int</td><td>Pin toggled for every bit (74HC595 SH_CP / clock).</td></tr><tr><td><i>bitOrder</i></td><td>in</td><td>int</td><td>MSBFIRST or LSBFIRST (BitOrder selector).</td></tr><tr><td><i>value</i></td><td>in</td><td>int</td><td>Byte 0..255 to shift out.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> 74HC595: latch pin LOW, shiftOut, latch pin HIGH. Set data and clock pins as OUTPUT.</div></div></div>
+<div class="node" id="shiftIn"><img src="img/HwArduino_IO_Advanced_shiftIn.png" alt="shiftIn symbol" />
+<div class="body"><h3>shiftIn <span class="meta">HwArduino.IO.Advanced.shiftIn</span></h3>
+<div>Shifts in byte one bit at a time from dataPin with clock pulse on clockPin, bitOrder MSBFIRST or LSBFIRST.</div>
+<div>C++: <code>value = shiftIn(dataPin, clockPin, bitOrder);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>dataPin</i></td><td>in</td><td>int</td><td>Pin connected to serial data input of shift register (74HC595 DS).</td></tr><tr><td><i>clockPin</i></td><td>in</td><td>int</td><td>Pin toggled for every bit (74HC595 SH_CP / clock).</td></tr><tr><td><i>bitOrder</i></td><td>in</td><td>int</td><td>MSBFIRST or LSBFIRST (BitOrder selector).</td></tr><tr><td><i>value</i></td><td>out</td><td>int</td><td>Received byte 0..255.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> 74HC165: pulse load pin before shiftIn.</div></div></div>
+<h2 id="Interrupts">Interrupts <span class="meta">- palette tab Arduino_Interrupts</span></h2>
+<div class="node" id="attachInterrupt"><img src="img/HwArduino_Interrupts_attachInterrupt.png" alt="attachInterrupt symbol" />
+<div class="body"><h3>attachInterrupt <span class="meta">HwArduino.Interrupts.attachInterrupt</span></h3>
+<div>Attaches interrupt on digital pin, mode LOW, CHANGE, RISING or FALLING (see HwArduino.IO.Constants.InterruptMode).</div>
+<div>C++: <code>attachInterrupt(digitalPinToInterrupt(pin), interruptHandler_id, mode); out = &amp;interruptCounter_id;</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>Interrupt capable pin (Uno/Nano: 2, 3).</td></tr><tr><td><i>mode</i></td><td>in</td><td>int</td><td>LOW, CHANGE, RISING or FALLING (InterruptMode selector).</td></tr><tr><td><i>counter</i></td><td>out</td><td>volatile unsigned long*</td><td>Pointer to interrupt counter, connect to readCounter.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Call once before loop. Button between pin and GND with INPUT_PULLUP counts presses on FALLING (bouncing button may count more).</div></div></div>
+<div class="node" id="readCounter"><img src="img/HwArduino_Interrupts_readCounter.png" alt="readCounter symbol" />
+<div class="body"><h3>readCounter <span class="meta">HwArduino.Interrupts.readCounter</span></h3>
+<div>Reads number of interrupts counted by handler created by HwArduino.Interrupts.attachInterrupt, value is copied with interrupts disabled.</div>
+<div>C++: <code>noInterrupts(); out = *counter; interrupts();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>counter</i></td><td>in</td><td>volatile unsigned long*</td><td>Counter output of attachInterrupt.</td></tr><tr><td><i>count</i></td><td>out</td><td>unsigned long</td><td>Number of interrupts since attachInterrupt.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Put into loop to read current count.</div></div></div>
+<div class="node" id="detachInterrupt"><img src="img/HwArduino_Interrupts_detachInterrupt.png" alt="detachInterrupt symbol" />
+<div class="body"><h3>detachInterrupt <span class="meta">HwArduino.Interrupts.detachInterrupt</span></h3>
+<div>Turns off interrupt attached on digital pin.</div>
+<div>C++: <code>detachInterrupt(digitalPinToInterrupt(pin));</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>pin</i></td><td>in</td><td>int</td><td>Pin used in attachInterrupt.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="interrupts"><img src="img/HwArduino_Interrupts_interrupts.png" alt="interrupts symbol" />
+<div class="body"><h3>interrupts <span class="meta">HwArduino.Interrupts.interrupts</span></h3>
+<div>Re-enables interrupts after they were disabled by noInterrupts().</div>
+<div>C++: <code>interrupts();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Pair with noInterrupts, keep disabled section short.</div></div></div>
+<div class="node" id="noInterrupts"><img src="img/HwArduino_Interrupts_noInterrupts.png" alt="noInterrupts symbol" />
+<div class="body"><h3>noInterrupts <span class="meta">HwArduino.Interrupts.noInterrupts</span></h3>
+<div>Disables interrupts (time critical code), enable them again by interrupts().</div>
+<div>C++: <code>noInterrupts();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> millis(), Serial and tone() stop working while interrupts are disabled.</div></div></div>
+<h2 id="Time">Time <span class="meta">- palette tab Arduino_Time</span></h2>
+<div class="node" id="millis"><img src="img/HwArduino_Time_millis.png" alt="millis symbol" />
+<div class="body"><h3>millis <span class="meta">HwArduino.Time.millis</span></h3>
+<div>Returns number of milliseconds since board started running current program (overflows after ~50 days).</div>
+<div>C++: <code>time = millis();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>time</i></td><td>out</td><td>unsigned long</td><td>Milliseconds since start (unsigned long).</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Use for timing without blocking delay().</div></div></div>
+<div class="node" id="micros"><img src="img/HwArduino_Time_micros.png" alt="micros symbol" />
+<div class="body"><h3>micros <span class="meta">HwArduino.Time.micros</span></h3>
+<div>Returns number of microseconds since board started running current program (overflows after ~70 minutes).</div>
+<div>C++: <code>time = micros();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>time</i></td><td>out</td><td>unsigned long</td><td>Microseconds since start, resolution 4 us on 16 MHz boards.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="delay"><img src="img/HwArduino_Time_delay.png" alt="delay symbol" />
+<div class="body"><h3>delay <span class="meta">HwArduino.Time.delay</span></h3>
+<div>Pauses program for given number of milliseconds.</div>
+<div>C++: <code>delay(delay_ms);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>delay_ms</i></td><td>in</td><td>uint</td><td>Pause length in milliseconds.</td></tr><tr><td><i>error_in / error_out</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Blocks program, interrupts still run.</div></div></div>
+<div class="node" id="delayMicroseconds"><img src="img/HwArduino_Time_delayMicroseconds.png" alt="delayMicroseconds symbol" />
+<div class="body"><h3>delayMicroseconds <span class="meta">HwArduino.Time.delayMicroseconds</span></h3>
+<div>Pauses program for given number of microseconds (accurate from 3 us up to 16383 us).</div>
+<div>C++: <code>delayMicroseconds(us);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>us</i></td><td>in</td><td>uint</td><td>Pause length in microseconds.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> For longer pauses use delay().</div></div></div>
+<h2 id="Math">Math <span class="meta">- palette tab Arduino_Math</span></h2>
+<div class="node" id="map"><img src="img/HwArduino_Math_map.png" alt="map symbol" />
+<div class="body"><h3>map <span class="meta">HwArduino.Math.map</span></h3>
+<div>Re-maps number from range fromLow..fromHigh to range toLow..toHigh (integer math, result is not constrained).</div>
+<div>C++: <code>result = map(value, fromLow, fromHigh, toLow, toHigh);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>long</td><td>Number to map.</td></tr><tr><td><i>fromLow</i></td><td>in</td><td>long</td><td>Lower bound of current range.</td></tr><tr><td><i>fromHigh</i></td><td>in</td><td>long</td><td>Upper bound of current range.</td></tr><tr><td><i>toLow</i></td><td>in</td><td>long</td><td>Lower bound of target range.</td></tr><tr><td><i>toHigh</i></td><td>in</td><td>long</td><td>Upper bound of target range.</td></tr><tr><td><i>result</i></td><td>out</td><td>long</td><td>Result of function.</td></tr></table>
+<div class="tip"><b>Tip:</b> analogRead 0..1023 to analogWrite 0..255: map(value, 0, 1023, 0, 255). Use constrain to limit result.</div></div></div>
+<div class="node" id="constrain"><img src="img/HwArduino_Math_constrain.png" alt="constrain symbol" />
+<div class="body"><h3>constrain <span class="meta">HwArduino.Math.constrain</span></h3>
+<div>Constrains number to be within range low..high.</div>
+<div>C++: <code>result = constrain(x, low, high);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>x</i></td><td>in</td><td>long</td><td>Number to constrain.</td></tr><tr><td><i>low</i></td><td>in</td><td>long</td><td>Lowest allowed value.</td></tr><tr><td><i>high</i></td><td>in</td><td>long</td><td>Highest allowed value.</td></tr><tr><td><i>result</i></td><td>out</td><td>long</td><td>Result of function.</td></tr></table>
+</div></div>
+<div class="node" id="min"><img src="img/HwArduino_Math_min.png" alt="min symbol" />
+<div class="body"><h3>min <span class="meta">HwArduino.Math.min</span></h3>
+<div>Returns smaller of two numbers.</div>
+<div>C++: <code>result = min(a, b);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>a</i></td><td>in</td><td>long</td><td>First number.</td></tr><tr><td><i>b</i></td><td>in</td><td>long</td><td>Second number.</td></tr><tr><td><i>result</i></td><td>out</td><td>long</td><td>Result of function.</td></tr></table>
+</div></div>
+<div class="node" id="max"><img src="img/HwArduino_Math_max.png" alt="max symbol" />
+<div class="body"><h3>max <span class="meta">HwArduino.Math.max</span></h3>
+<div>Returns larger of two numbers.</div>
+<div>C++: <code>result = max(a, b);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>a</i></td><td>in</td><td>long</td><td>First number.</td></tr><tr><td><i>b</i></td><td>in</td><td>long</td><td>Second number.</td></tr><tr><td><i>result</i></td><td>out</td><td>long</td><td>Result of function.</td></tr></table>
+</div></div>
+<div class="node" id="sq"><img src="img/HwArduino_Math_sq.png" alt="sq symbol" />
+<div class="body"><h3>sq <span class="meta">HwArduino.Math.sq</span></h3>
+<div>Returns square of number (x * x).</div>
+<div>C++: <code>result = sq(x);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>x</i></td><td>in</td><td>long</td><td>Number.</td></tr><tr><td><i>result</i></td><td>out</td><td>long</td><td>Result of function.</td></tr></table>
+</div></div>
+<div class="node" id="pow"><img src="img/HwArduino_Math_pow.png" alt="pow symbol" />
+<div class="body"><h3>pow <span class="meta">HwArduino.Math.pow</span></h3>
+<div>Returns base raised to power of exponent.</div>
+<div>C++: <code>result = pow(base, exponent);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>base</i></td><td>in</td><td>double</td><td>Base (float).</td></tr><tr><td><i>exponent</i></td><td>in</td><td>double</td><td>Exponent (float).</td></tr><tr><td><i>result</i></td><td>out</td><td>double</td><td>Result of function.</td></tr></table>
+</div></div>
+<div class="node" id="sqrt"><img src="img/HwArduino_Math_sqrt.png" alt="sqrt symbol" />
+<div class="body"><h3>sqrt <span class="meta">HwArduino.Math.sqrt</span></h3>
+<div>Returns square root of number.</div>
+<div>C++: <code>result = sqrt(x);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>x</i></td><td>in</td><td>double</td><td>Number (float).</td></tr><tr><td><i>result</i></td><td>out</td><td>double</td><td>Result of function.</td></tr></table>
+</div></div>
+<h2 id="Random">Random numbers <span class="meta">- palette tab Arduino_Random</span></h2>
+<div class="node" id="random"><img src="img/HwArduino_Random_random.png" alt="random symbol" />
+<div class="body"><h3>random <span class="meta">HwArduino.Random.random</span></h3>
+<div>Returns pseudo random number in range min..max-1.</div>
+<div>C++: <code>result = random(min, max);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>min</i></td><td>in</td><td>long</td><td>Lowest value (inclusive).</td></tr><tr><td><i>max</i></td><td>in</td><td>long</td><td>Upper bound (exclusive).</td></tr><tr><td><i>result</i></td><td>out</td><td>long</td><td>Result of function.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Call randomSeed once before loop, otherwise sequence is same after every reset.</div></div></div>
+<div class="node" id="randomSeed"><img src="img/HwArduino_Random_randomSeed.png" alt="randomSeed symbol" />
+<div class="body"><h3>randomSeed <span class="meta">HwArduino.Random.randomSeed</span></h3>
+<div>Initializes pseudo random generator, use for example analogRead() of unconnected pin as seed.</div>
+<div>C++: <code>randomSeed(seed);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>seed</i></td><td>in</td><td>unsigned long</td><td>Seed number, e.g. analogRead of unconnected analog pin.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<h2 id="Bits">Bits and bytes <span class="meta">- palette tab Arduino_Bits</span></h2>
+<div class="node" id="bitRead"><img src="img/HwArduino_Bits_bitRead.png" alt="bitRead symbol" />
+<div class="body"><h3>bitRead <span class="meta">HwArduino.Bits.bitRead</span></h3>
+<div>Returns bit (0 or 1) of number, bit 0 is least significant.</div>
+<div>C++: <code>result = bitRead(value, bit);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>long</td><td>Number to read from.</td></tr><tr><td><i>bit</i></td><td>in</td><td>int</td><td>Bit position, 0 is least significant (rightmost) bit.</td></tr><tr><td><i>result</i></td><td>out</td><td>int</td><td>Bit value 0 or 1.</td></tr></table>
+</div></div>
+<div class="node" id="bitWrite"><img src="img/HwArduino_Bits_bitWrite.png" alt="bitWrite symbol" />
+<div class="body"><h3>bitWrite <span class="meta">HwArduino.Bits.bitWrite</span></h3>
+<div>Returns copy of number with bit set to bitValue (0 or 1).</div>
+<div>C++: <code>out = value; bitWrite(out, bit, bitValue);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>long</td><td>Original number.</td></tr><tr><td><i>bit</i></td><td>in</td><td>int</td><td>Bit position, 0 is least significant (rightmost) bit.</td></tr><tr><td><i>bitValue</i></td><td>in</td><td>int</td><td>New bit value 0 or 1.</td></tr><tr><td><i>result</i></td><td>out</td><td>long</td><td>Number with changed bit.</td></tr></table>
+</div></div>
+<div class="node" id="bitSet"><img src="img/HwArduino_Bits_bitSet.png" alt="bitSet symbol" />
+<div class="body"><h3>bitSet <span class="meta">HwArduino.Bits.bitSet</span></h3>
+<div>Returns copy of number with bit set to 1.</div>
+<div>C++: <code>out = value; bitSet(out, bit);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>long</td><td>Original number.</td></tr><tr><td><i>bit</i></td><td>in</td><td>int</td><td>Bit position, 0 is least significant (rightmost) bit.</td></tr><tr><td><i>result</i></td><td>out</td><td>long</td><td>Number with bit set to 1.</td></tr></table>
+</div></div>
+<div class="node" id="bitClear"><img src="img/HwArduino_Bits_bitClear.png" alt="bitClear symbol" />
+<div class="body"><h3>bitClear <span class="meta">HwArduino.Bits.bitClear</span></h3>
+<div>Returns copy of number with bit cleared to 0.</div>
+<div>C++: <code>out = value; bitClear(out, bit);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>long</td><td>Original number.</td></tr><tr><td><i>bit</i></td><td>in</td><td>int</td><td>Bit position, 0 is least significant (rightmost) bit.</td></tr><tr><td><i>result</i></td><td>out</td><td>long</td><td>Number with bit cleared to 0.</td></tr></table>
+</div></div>
+<div class="node" id="highByte"><img src="img/HwArduino_Bits_highByte.png" alt="highByte symbol" />
+<div class="body"><h3>highByte <span class="meta">HwArduino.Bits.highByte</span></h3>
+<div>Returns high order (leftmost) byte of word.</div>
+<div>C++: <code>result = highByte(value);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>int</td><td>16 bit number (word, int).</td></tr><tr><td><i>result</i></td><td>out</td><td>int</td><td>Upper byte 0..255.</td></tr></table>
+</div></div>
+<div class="node" id="lowByte"><img src="img/HwArduino_Bits_lowByte.png" alt="lowByte symbol" />
+<div class="body"><h3>lowByte <span class="meta">HwArduino.Bits.lowByte</span></h3>
+<div>Returns low order (rightmost) byte of word.</div>
+<div>C++: <code>result = lowByte(value);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>int</td><td>16 bit number (word, int).</td></tr><tr><td><i>result</i></td><td>out</td><td>int</td><td>Lower byte 0..255.</td></tr></table>
+</div></div>
+<h2 id="Serial">Serial communication <span class="meta">- palette tab Arduino_Serial</span></h2>
+<div class="node" id="print"><img src="img/HwArduino_Serial_print.png" alt="print symbol" />
+<div class="body"><h3>print <span class="meta">HwArduino.Serial.print</span></h3>
+<div>Prints value as human readable text without new line, optional format DEC, HEX, OCT, BIN or number of decimal places (see HwArduino.Serial.Constants.PrintFormat).</div>
+<div>C++: <code>Serial.print(value, format);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>polymorphic</td><td>Number, String or text constant.</td></tr><tr><td><i>format</i> (optional)</td><td>in</td><td>int</td><td>DEC, HEX, OCT, BIN (PrintFormat selector) or decimal places for float.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Serial.begin must run before (connect its errorOut). Open Serial Monitor with same baud rate.</div></div></div>
+<div class="node" id="write"><img src="img/HwArduino_Serial_write.png" alt="write symbol" />
+<div class="body"><h3>write <span class="meta">HwArduino.Serial.write</span></h3>
+<div>Writes binary data (byte value or string) to serial port.</div>
+<div>C++: <code>Serial.write(value);</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>in</td><td>polymorphic</td><td>Byte value (sent as raw byte, 65 is letter A) or String.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="available"><img src="img/HwArduino_Serial_available.png" alt="available symbol" />
+<div class="body"><h3>available <span class="meta">HwArduino.Serial.available</span></h3>
+<div>Returns number of bytes available for reading from serial port.</div>
+<div>C++: <code>count = Serial.available();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>count</i></td><td>out</td><td>int</td><td>Number of received bytes waiting in buffer (0 = nothing).</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="read"><img src="img/HwArduino_Serial_read.png" alt="read symbol" />
+<div class="body"><h3>read <span class="meta">HwArduino.Serial.read</span></h3>
+<div>Reads first byte of incoming serial data, -1 if no data available.</div>
+<div>C++: <code>value = Serial.read();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>out</td><td>int</td><td>Received byte 0..255 or -1 when nothing received.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="parseInt"><img src="img/HwArduino_Serial_parseInt.png" alt="parseInt symbol" />
+<div class="body"><h3>parseInt <span class="meta">HwArduino.Serial.parseInt</span></h3>
+<div>Looks for next valid integer in incoming serial data (waits up to Serial.setTimeout(), default 1 s).</div>
+<div>C++: <code>value = Serial.parseInt();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>out</td><td>long</td><td>Parsed integer, 0 on timeout.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Set Serial Monitor line ending to avoid extra 0 values.</div></div></div>
+<div class="node" id="parseFloat"><img src="img/HwArduino_Serial_parseFloat.png" alt="parseFloat symbol" />
+<div class="body"><h3>parseFloat <span class="meta">HwArduino.Serial.parseFloat</span></h3>
+<div>Looks for next valid floating point number in incoming serial data.</div>
+<div>C++: <code>value = Serial.parseFloat();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>out</td><td>float</td><td>Parsed float, 0 on timeout.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<div class="node" id="readString"><img src="img/HwArduino_Serial_readString.png" alt="readString symbol" />
+<div class="body"><h3>readString <span class="meta">HwArduino.Serial.readString</span></h3>
+<div>Reads characters from serial port into String until timeout.</div>
+<div>C++: <code>value = Serial.readString();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>value</i></td><td>out</td><td>String</td><td>Received text.</td></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+<div class="tip"><b>Tip:</b> Waits for timeout (1 s) after last character.</div></div></div>
+<div class="node" id="end"><img src="img/HwArduino_Serial_end.png" alt="end symbol" />
+<div class="body"><h3>end <span class="meta">HwArduino.Serial.end</span></h3>
+<div>Disables serial communication, RX and TX pins can be used as general input and output.</div>
+<div>C++: <code>Serial.end();</code></div>
+<table><tr><th>Port</th><th>Dir</th><th>Datatype</th><th>Description</th></tr><tr><td><i>errorIn / errorOut</i></td><td>in / out</td><td>errorDatatype</td><td>Execution order.</td></tr></table>
+</div></div>
+<h2 id="constants">Constants <span class="meta">- palette tab Arduino_Constants</span></h2>
+<table><tr><th>Node</th><th>Values</th><th>Use</th></tr><tr><td><code>HwArduino.IO.Constants.ArduinoDigitalPin</code></td><td>LED_BUILTIN, 0..19, D0..D19</td><td>Digital pin number. Numbers work on every board, D-names only on some cores.</td></tr><tr><td><code>HwArduino.IO.Constants.ArduinoAnalogPin</code></td><td>A0..A8</td><td>Analog input pin.</td></tr><tr><td><code>HwArduino.IO.Constants.PinMode</code></td><td>OUTPUT, INPUT, INPUT_PULLUP, INPUT_PULLDOWN</td><td>Mode for pinMode.</td></tr><tr><td><code>HwArduino.IO.Constants.PinState</code></td><td>HIGH, LOW</td><td>Level for digitalWrite and pulseIn.</td></tr><tr><td><code>HwArduino.IO.Constants.InterruptMode</code></td><td>CHANGE, RISING, FALLING, LOW, HIGH</td><td>Trigger for attachInterrupt.</td></tr><tr><td><code>HwArduino.IO.Constants.BitOrder</code></td><td>MSBFIRST, LSBFIRST</td><td>Bit order for shiftOut / shiftIn.</td></tr><tr><td><code>HwArduino.IO.Constants.AnalogReference</code></td><td>DEFAULT, INTERNAL, INTERNAL1V1, INTERNAL2V56, EXTERNAL, AR_*</td><td>Reference for analogReference (board specific).</td></tr><tr><td><code>HwArduino.Serial.Constants.PrintFormat</code></td><td>DEC, HEX, OCT, BIN</td><td>Number format for Serial.print.</td></tr></table><h2 id="other">Serial.begin / println, String</h2>
+<table><tr><th>Node</th><th>C++</th><th>Description</th></tr><tr><td><code>HwArduino.Serial.begin</code></td><td><code>Serial.begin(in1)</code></td><td>Opens serial port, in1 = baud rate (9600).</td></tr><tr><td><code>HwArduino.Serial.println</code></td><td><code>Serial.println(in1)</code></td><td>Prints value and new line.</td></tr><tr><td><code>HwArduino.String.toStr</code></td><td><code>String(in1)</code></td><td>Converts value to String.</td></tr><tr><td><code>HwArduino.String.replace</code></td><td><code>a.replace(b, c)</code></td><td>Replaces text in String.</td></tr></table>
+</main>
+</div>
+</body>
+</html>

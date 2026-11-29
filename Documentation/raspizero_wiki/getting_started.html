@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Getting started - GraphLang Raspberry Pi wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Raspberry Pi wiki</a>
+<a href="index.html">Home</a>
+<a href="getting_started.html" class="active">Getting started</a>
+<a href="concepts.html">Concepts</a>
+<a href="nodes.html">Node reference</a>
+<a href="examples.html">Examples &amp; wiring</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a><a href="../arduino_wiki/index.html">Arduino wiki</a></div>
+</nav>
+<main>
+<h1>Getting started</h1>
+
+<h2 id="pi">1. Prepare the Raspberry Pi</h2>
+<ol>
+<li>Raspberry Pi OS (Debian 12 based) with <code>g++</code> and <code>python3</code> (both are installed by default; <code>sudo apt install g++</code> on Lite images if missing).</li>
+<li>Enable the interfaces you need: <code>sudo raspi-config</code> &rarr; <i>Interface Options</i> &rarr; <b>I2C</b>, <b>SPI</b>, <b>Serial Port</b>
+(answer <i>No</i> to login shell over serial and <i>Yes</i> to serial hardware). Reboot.</li>
+<li>Allow your user to use the devices without root: <code>sudo usermod -aG gpio,i2c,spi,dialout $USER</code>, then log out and in.
+The default <code>pi</code> user already is in these groups.</li>
+<li>Check: <code>ls /dev/gpiochip0 /dev/i2c-1 /dev/spidev0.0 /dev/serial0</code> should list all four.</li>
+</ol>
+
+<h2 id="server">2. GraphLang server</h2>
+<p>Two ways work:</p>
+<ul>
+<li><b>Server on the Pi</b> - deploy GraphLang with <code>installation_scripts/deploy_graphlang_raspberrypi.sh</code> (it installs the web server and database and copies the
+application), upload the nodes and open the IDE from your computer at <code>http://&lt;pi address&gt;/GraphLangServerApp/</code>. Compile then builds directly on the Pi.</li>
+<li><b>Server on your computer</b> - generate the code in the local IDE and copy <code>main.cpp</code> or <code>main.py</code> to the Pi (<code>scp</code>), compile and run there.</li>
+</ul>
+
+<h2 id="code">3. Generate the program</h2>
+<ol>
+<li>Create a desktop C++ project and open it in the IDE. The palette contains the tabs <code>RaspiZero_Gpio</code>, <code>RaspiZero_Serial</code>, <code>RaspiZero_I2C</code>,
+<code>RaspiZero_SPI</code>, <code>RaspiZero_File</code>, <code>RaspiZero_string</code>, <code>RaspiZero_Random</code>, <code>RaspiZero_Time</code>, <code>RaspiZero_Console</code>, <code>RaspiZero_Constants</code>.</li>
+<li>Draw the schematic (see <a href="examples.html">examples</a>). Connect <i>errorOut</i> &rarr; <i>errorIn</i> where the order matters (open before write, write before read ...).</li>
+<li><b>C/C++</b> toolbar button shows the C++ program, <b>Py</b> shows the python program (both are also copied to the clipboard).</li>
+<li><b>Compile</b> writes <code>main.cpp</code> into <code>_temp/GraphLangIDE_user_&lt;userId&gt;_project_&lt;projectId&gt;/</code> and builds it with g++;
+<i>compile python</i> in the debugger pane writes <code>main.py</code> into the same folder.</li>
+</ol>
+
+<h2 id="run">4. Build and run on the Pi by hand</h2>
+<pre>g++ -std=c++17 -O2 main.cpp -o main
+./main
+
+python3 main.py</pre>
+<p>No <code>-l</code> library flags are needed. GPIO, I2C, SPI and UART work without <code>sudo</code> when the user is in the groups from step 1.</p>
+
+<h2 id="first">5. First program: log a value to a file</h2>
+<ol>
+<li>Put <code>Random.seedTime</code>, <code>Random.randomDouble</code> (constants 20.0 and 25.0), <code>String.formatDouble</code> (constant 1) on the canvas.</li>
+<li><code>Time.timestamp</code> &rarr; <code>String.concat</code> with constant <code>" T="</code> &rarr; second <code>concat</code> with the formatted number &rarr; third <code>concat</code> with constant <code>\n</code>.</li>
+<li><code>File.appendText</code> with constant <code>raspi_log.txt</code> as <i>fileName</i> and the text as <i>content</i>.</li>
+<li><code>File.readAll</code> (same file name, <i>errorIn</i> from appendText <i>errorOut</i>) &rarr; <code>String.trim</code> &rarr; <code>String.split</code> by <code>\n</code> &rarr; <code>Console.output</code>.</li>
+<li>Run it a few times: every run appends one line and prints all lines, e.g. <code>[2026-11-28 15:03:55 T=22.5, 2026-11-28 15:04:10 T=21.5]</code>.</li>
+</ol>
+<div class="note">String constants are written into the code as typed, so <code>\n</code>, <code>\t</code> and <code>\"</code> work as escape sequences in C++ and python alike.</div>
+
+</main>
+</div>
+</body>
+</html>

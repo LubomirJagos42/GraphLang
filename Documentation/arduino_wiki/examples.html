@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Examples &amp; wiring - GraphLang Arduino wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Arduino wiki</a>
+<a href="index.html">Home</a>
+<a href="getting_started.html">Getting started</a>
+<a href="concepts.html">Concepts</a>
+<a href="nodes.html">Node reference</a>
+<a href="examples.html" class="active">Examples & wiring</a>
+<div class="sub"><a href="#Basics_Blink">Blink</a><a href="#Basics_AnalogReadSerial">AnalogReadSerial</a><a href="#Basics_DigitalReadSerial">DigitalReadSerial</a><a href="#Basics_ReadAnalogVoltage">ReadAnalogVoltage</a><a href="#Digital_Button">Button</a><a href="#Digital_InputPullupSerial">InputPullupSerial</a><a href="#Digital_tonePitchFollower">tonePitchFollower</a><a href="#Analog_AnalogInOutSerial">AnalogInOutSerial</a><a href="#Analog_Fading">Fading</a><a href="#Communication_ASCIITable">ASCIITable</a><a href="#Sensors_Ping">Ping</a><a href="#Display_ShiftOutCounter">ShiftOutCounter</a><a href="#Interrupts_InterruptCounter">InterruptCounter</a><a href="#Random_RandomNumbers">RandomNumbers</a><a href="#Time_Millis">Millis</a></div>
+<a href="troubleshooting.html">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a></div>
+</nav>
+<main>
+<h1>Examples &amp; wiring</h1>
+<p>All examples are in palette tab <b>Arduino_Examples</b> (classes <code>HwArduino.Examples.*</code>). They do the same as the official examples in the Arduino IDE
+(<i>File &gt; Examples</i>) and were compiled with PlatformIO. Pins are those of Arduino Uno / Nano; on other boards change the constants in the schematic.</p>
+<div class="note">Safety: always use a resistor with LEDs, never connect 5V directly to GND, and disconnect USB before rewiring.</div>
+<table><tr><th>Example</th><th>Official example</th><th>Parts</th></tr>
+<tr><td><a href="#Basics_Blink">Basics.Blink</a></td><td>01.Basics/Blink</td><td>Board only (optional LED + 220 ohm)</td></tr>
+<tr><td><a href="#Basics_AnalogReadSerial">Basics.AnalogReadSerial</a></td><td>01.Basics/AnalogReadSerial</td><td>10k potentiometer</td></tr>
+<tr><td><a href="#Basics_DigitalReadSerial">Basics.DigitalReadSerial</a></td><td>01.Basics/DigitalReadSerial</td><td>push button, 10k resistor</td></tr>
+<tr><td><a href="#Basics_ReadAnalogVoltage">Basics.ReadAnalogVoltage</a></td><td>01.Basics/ReadAnalogVoltage</td><td>10k potentiometer</td></tr>
+<tr><td><a href="#Digital_Button">Digital.Button</a></td><td>02.Digital/Button</td><td>push button, 10k resistor</td></tr>
+<tr><td><a href="#Digital_InputPullupSerial">Digital.InputPullupSerial</a></td><td>02.Digital/InputPullupSerial</td><td>push button</td></tr>
+<tr><td><a href="#Digital_tonePitchFollower">Digital.tonePitchFollower</a></td><td>02.Digital/tonePitchFollower</td><td>8 ohm speaker or passive buzzer, 100 ohm, photoresistor, 4.7k</td></tr>
+<tr><td><a href="#Analog_AnalogInOutSerial">Analog.AnalogInOutSerial</a></td><td>03.Analog/AnalogInOutSerial</td><td>10k potentiometer, LED, 220 ohm</td></tr>
+<tr><td><a href="#Analog_Fading">Analog.Fading</a></td><td>03.Analog/Fading</td><td>LED, 220 ohm</td></tr>
+<tr><td><a href="#Communication_ASCIITable">Communication.ASCIITable</a></td><td>04.Communication/ASCIITable</td><td>Board only</td></tr>
+<tr><td><a href="#Sensors_Ping">Sensors.Ping</a></td><td>06.Sensors/Ping</td><td>Parallax PING))) or HC-SR04</td></tr>
+<tr><td><a href="#Display_ShiftOutCounter">Display.ShiftOutCounter</a></td><td>ShftOut11 (shiftOut tutorial, Hello World)</td><td>74HC595, 8 LEDs, 8x 220 ohm</td></tr>
+<tr><td><a href="#Interrupts_InterruptCounter">Interrupts.InterruptCounter</a></td><td>attachInterrupt() reference</td><td>push button</td></tr>
+<tr><td><a href="#Random_RandomNumbers">Random.RandomNumbers</a></td><td>random() reference</td><td>Board only</td></tr>
+<tr><td><a href="#Time_Millis">Time.Millis</a></td><td>millis() reference</td><td>Board only</td></tr>
+</table>
+<h2 id="Basics_Blink">Basics.Blink</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Basics_Blink.png" alt="Basics.Blink symbol" /><div><b>Official example:</b> 01.Basics/Blink<br/><code>HwArduino.Examples.Basics.Blink</code></div></div>
+<p>Turns LED on for one second, then off for one second, repeatedly.</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> Board only (optional LED + 220 ohm)</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>13 / LED_BUILTIN</td><td>on board LED</td><td>optional external: pin 13 -&gt; 220 ohm -&gt; LED anode (long leg), cathode -&gt; GND</td></tr></table>
+<p class="meta">No wiring needed, uses on board LED (LED_BUILTIN). External LED: pin 13 -&gt; 220 ohm -&gt; LED anode, LED cathode -&gt; GND.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Basics_Blink.png" alt="Basics.Blink GraphLang schematic" />
+<h3>Expected result</h3>
+<p>On board LED blinks with period 2 s.</p>
+<h2 id="Basics_AnalogReadSerial">Basics.AnalogReadSerial</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Basics_AnalogReadSerial.png" alt="Basics.AnalogReadSerial symbol" /><div><b>Official example:</b> 01.Basics/AnalogReadSerial<br/><code>HwArduino.Examples.Basics.AnalogReadSerial</code></div></div>
+<p>Reads analog input A0 and prints value to Serial Monitor.</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> 10k potentiometer</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>5V</td><td>potentiometer outer leg 1</td><td></td></tr><tr><td>GND</td><td>potentiometer outer leg 2</td><td></td></tr><tr><td>A0</td><td>potentiometer middle leg (wiper)</td><td></td></tr></table>
+<p class="meta">Potentiometer 10k: outer legs to 5V and GND, middle leg to A0.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Basics_AnalogReadSerial.png" alt="Basics.AnalogReadSerial GraphLang schematic" />
+<h3>Expected result</h3>
+<p>Serial Monitor 9600 baud prints 0..1023 while turning potentiometer.</p>
+<h2 id="Basics_DigitalReadSerial">Basics.DigitalReadSerial</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Basics_DigitalReadSerial.png" alt="Basics.DigitalReadSerial symbol" /><div><b>Official example:</b> 01.Basics/DigitalReadSerial<br/><code>HwArduino.Examples.Basics.DigitalReadSerial</code></div></div>
+<p>Reads digital input on pin 2 and prints state to Serial Monitor.</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> push button, 10k resistor</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>5V</td><td>button leg 1</td><td></td></tr><tr><td>2</td><td>button leg 2</td><td>and 10k resistor to GND (pull-down)</td></tr></table>
+<p class="meta">Push button between pin 2 and 5V, 10k pull-down resistor between pin 2 and GND.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Basics_DigitalReadSerial.png" alt="Basics.DigitalReadSerial GraphLang schematic" />
+<h3>Expected result</h3>
+<p>Serial Monitor 9600 baud prints 1 when button is pressed, 0 otherwise.</p>
+<h2 id="Basics_ReadAnalogVoltage">Basics.ReadAnalogVoltage</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Basics_ReadAnalogVoltage.png" alt="Basics.ReadAnalogVoltage symbol" /><div><b>Official example:</b> 01.Basics/ReadAnalogVoltage<br/><code>HwArduino.Examples.Basics.ReadAnalogVoltage</code></div></div>
+<p>Reads analog input A0, converts it to voltage (value * 5.0 / 1023.0) and prints it.</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> 10k potentiometer</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>5V</td><td>potentiometer outer leg 1</td><td></td></tr><tr><td>GND</td><td>potentiometer outer leg 2</td><td></td></tr><tr><td>A0</td><td>potentiometer middle leg</td><td></td></tr></table>
+<p class="meta">Potentiometer 10k: outer legs to 5V and GND, middle leg to A0.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Basics_ReadAnalogVoltage.png" alt="Basics.ReadAnalogVoltage GraphLang schematic" />
+<h3>Expected result</h3>
+<p>Serial Monitor 9600 baud prints voltage 0.00..5.00 (for 3.3V boards result is scaled by 5V).</p>
+<h2 id="Digital_Button">Digital.Button</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Digital_Button.png" alt="Digital.Button symbol" /><div><b>Official example:</b> 02.Digital/Button<br/><code>HwArduino.Examples.Digital.Button</code></div></div>
+<p>Turns on LED when button on pin 2 is pressed (if/else of original is replaced by writing read state directly to LED).</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> push button, 10k resistor</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>5V</td><td>button leg 1</td><td></td></tr><tr><td>2</td><td>button leg 2</td><td>and 10k resistor to GND</td></tr><tr><td>LED_BUILTIN</td><td>on board LED</td><td></td></tr></table>
+<p class="meta">Push button between pin 2 and 5V, 10k resistor between pin 2 and GND, LED_BUILTIN as output.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Digital_Button.png" alt="Digital.Button GraphLang schematic" />
+<h3>Expected result</h3>
+<p>On board LED lights while button is pressed.</p>
+<h2 id="Digital_InputPullupSerial">Digital.InputPullupSerial</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Digital_InputPullupSerial.png" alt="Digital.InputPullupSerial symbol" /><div><b>Official example:</b> 02.Digital/InputPullupSerial<br/><code>HwArduino.Examples.Digital.InputPullupSerial</code></div></div>
+<p>Reads pin 2 with internal pull-up, prints state and turns LED on pin 13 on when button is pressed (inverted logic).</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> push button</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>2</td><td>button leg 1</td><td>internal pull-up, no resistor</td></tr><tr><td>GND</td><td>button leg 2</td><td></td></tr><tr><td>13</td><td>on board LED</td><td></td></tr></table>
+<p class="meta">Push button between pin 2 and GND, no resistor needed.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Digital_InputPullupSerial.png" alt="Digital.InputPullupSerial GraphLang schematic" />
+<h3>Expected result</h3>
+<p>Serial Monitor 9600 baud prints 1 (released) / 0 (pressed), LED lights while pressed.</p>
+<h2 id="Digital_tonePitchFollower">Digital.tonePitchFollower</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Digital_tonePitchFollower.png" alt="Digital.tonePitchFollower symbol" /><div><b>Official example:</b> 02.Digital/tonePitchFollower<br/><code>HwArduino.Examples.Digital.tonePitchFollower</code></div></div>
+<p>Plays pitch on speaker following analog input: frequency = map(analogRead(A0), 400, 1000, 120, 1500).</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> 8 ohm speaker or passive buzzer, 100 ohm, photoresistor, 4.7k</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>9</td><td>100 ohm -&gt; speaker +</td><td></td></tr><tr><td>GND</td><td>speaker -</td><td></td></tr><tr><td>5V</td><td>photoresistor leg 1</td><td></td></tr><tr><td>A0</td><td>photoresistor leg 2</td><td>and 4.7k to GND</td></tr></table>
+<p class="meta">8 ohm speaker with 100 ohm resistor on pin 9 (or passive buzzer), photoresistor between 5V and A0 with 4.7k resistor from A0 to GND (potentiometer works too).</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Digital_tonePitchFollower.png" alt="Digital.tonePitchFollower GraphLang schematic" />
+<h3>Expected result</h3>
+<p>Tone changes with light (or potentiometer), Serial Monitor 9600 baud prints sensor value.</p>
+<h2 id="Analog_AnalogInOutSerial">Analog.AnalogInOutSerial</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Analog_AnalogInOutSerial.png" alt="Analog.AnalogInOutSerial symbol" /><div><b>Official example:</b> 03.Analog/AnalogInOutSerial<br/><code>HwArduino.Examples.Analog.AnalogInOutSerial</code></div></div>
+<p>Reads A0, maps it to 0..255, sets PWM on pin 9 and prints both values.</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> 10k potentiometer, LED, 220 ohm</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>5V / GND</td><td>potentiometer outer legs</td><td></td></tr><tr><td>A0</td><td>potentiometer middle leg</td><td></td></tr><tr><td>9 (PWM)</td><td>220 ohm -&gt; LED anode</td><td>LED cathode -&gt; GND</td></tr></table>
+<p class="meta">Potentiometer: outer legs 5V and GND, middle leg to A0. LED with 220 ohm resistor on pin 9.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Analog_AnalogInOutSerial.png" alt="Analog.AnalogInOutSerial GraphLang schematic" />
+<h3>Expected result</h3>
+<p>LED brightness follows potentiometer, Serial Monitor 9600 baud prints sensor = ... output = ...</p>
+<h2 id="Analog_Fading">Analog.Fading</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Analog_Fading.png" alt="Analog.Fading symbol" /><div><b>Official example:</b> 03.Analog/Fading<br/><code>HwArduino.Examples.Analog.Fading</code></div></div>
+<p>Fades LED on pin 9 in and out by analogWrite in two for loops (0..255 and 255..0, step 5, 30 ms per step).</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> LED, 220 ohm</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>9 (PWM)</td><td>220 ohm -&gt; LED anode</td><td></td></tr><tr><td>GND</td><td>LED cathode</td><td></td></tr></table>
+<p class="meta">LED with 220 ohm resistor on pin 9 (PWM pin).</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Analog_Fading.png" alt="Analog.Fading GraphLang schematic" />
+<h3>Expected result</h3>
+<p>LED slowly fades in and out (about 1.5 s each way).</p>
+<h2 id="Communication_ASCIITable">Communication.ASCIITable</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Communication_ASCIITable.png" alt="Communication.ASCIITable symbol" /><div><b>Official example:</b> 04.Communication/ASCIITable<br/><code>HwArduino.Examples.Communication.ASCIITable</code></div></div>
+<p>Prints table of characters 33..126 with their decimal, hexadecimal, octal and binary values.</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> Board only</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>USB</td><td>computer</td><td>serial monitor 9600 baud</td></tr></table>
+<p class="meta">No wiring needed, only USB cable.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Communication_ASCIITable.png" alt="Communication.ASCIITable GraphLang schematic" />
+<h3>Expected result</h3>
+<p>Serial Monitor 9600 baud prints lines like: !, dec: 33, hex: 21, oct: 41, bin: 100001 (once after reset).</p>
+<h2 id="Sensors_Ping">Sensors.Ping</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Sensors_Ping.png" alt="Sensors.Ping symbol" /><div><b>Official example:</b> 06.Sensors/Ping<br/><code>HwArduino.Examples.Sensors.Ping</code></div></div>
+<p>Measures distance with ultrasonic sensor: 2 us LOW, 5 us HIGH trigger pulse on pin 7, then pulseIn on same pin, inches = duration / 148, cm = duration / 58.</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> Parallax PING))) or HC-SR04</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>5V</td><td>sensor VCC</td><td></td></tr><tr><td>GND</td><td>sensor GND</td><td></td></tr><tr><td>7</td><td>PING SIG</td><td>HC-SR04: TRIG and ECHO joined, ECHO through 1k</td></tr></table>
+<p class="meta">Parallax PING))): 5V, GND, SIG to pin 7. HC-SR04 (separate pins): connect TRIG and ECHO together through 1k resistor to pin 7, or change pins in schematic.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Sensors_Ping.png" alt="Sensors.Ping GraphLang schematic" />
+<h3>Expected result</h3>
+<p>Serial Monitor 9600 baud prints distance like 3in, 8cm every 100 ms.</p>
+<h2 id="Display_ShiftOutCounter">Display.ShiftOutCounter</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Display_ShiftOutCounter.png" alt="Display.ShiftOutCounter symbol" /><div><b>Official example:</b> ShftOut11 (shiftOut tutorial, Hello World)<br/><code>HwArduino.Examples.Display.ShiftOutCounter</code></div></div>
+<p>Counts 0..255 and shows number on 8 LEDs connected to 74HC595 shift register: latch LOW, shiftOut(MSBFIRST), latch HIGH, 500 ms.</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> 74HC595, 8 LEDs, 8x 220 ohm</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>11</td><td>74HC595 DS (pin 14)</td><td>data</td></tr><tr><td>12</td><td>74HC595 SH_CP (pin 11)</td><td>clock</td></tr><tr><td>8</td><td>74HC595 ST_CP (pin 12)</td><td>latch</td></tr><tr><td>5V</td><td>VCC (16), MR (10)</td><td></td></tr><tr><td>GND</td><td>GND (8), OE (13)</td><td></td></tr><tr><td>-</td><td>Q0..Q7 (15, 1..7)</td><td>each -&gt; 220 ohm -&gt; LED -&gt; GND</td></tr></table>
+<p class="meta">74HC595: DS (14) to pin 11, SH_CP (11) to pin 12, ST_CP (12) to pin 8, VCC (16) and MR (10) to 5V, GND (8) and OE (13) to GND, Q0..Q7 -&gt; 220 ohm -&gt; LEDs -&gt; GND.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Display_ShiftOutCounter.png" alt="Display.ShiftOutCounter GraphLang schematic" />
+<h3>Expected result</h3>
+<p>LEDs show binary count, one step every 500 ms.</p>
+<h2 id="Interrupts_InterruptCounter">Interrupts.InterruptCounter</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Interrupts_InterruptCounter.png" alt="Interrupts.InterruptCounter symbol" /><div><b>Official example:</b> attachInterrupt() reference<br/><code>HwArduino.Examples.Interrupts.InterruptCounter</code></div></div>
+<p>Counts FALLING edges on pin 2 in interrupt handler created by attachInterrupt node and prints count every 500 ms.</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> push button</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>2</td><td>button leg 1</td><td>INPUT_PULLUP, interrupt pin</td></tr><tr><td>GND</td><td>button leg 2</td><td></td></tr></table>
+<p class="meta">Push button between pin 2 and GND (internal pull-up). Uno/Nano interrupt pins are 2 and 3.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Interrupts_InterruptCounter.png" alt="Interrupts.InterruptCounter GraphLang schematic" />
+<h3>Expected result</h3>
+<p>Serial Monitor 9600 baud prints interrupts: N, N grows with every press (bouncing button can add more than 1).</p>
+<h2 id="Random_RandomNumbers">Random.RandomNumbers</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Random_RandomNumbers.png" alt="Random.RandomNumbers symbol" /><div><b>Official example:</b> random() reference<br/><code>HwArduino.Examples.Random.RandomNumbers</code></div></div>
+<p>Seeds random generator from unconnected analog pin A0 and prints random(0, 300) and random(10, 20).</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> Board only</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>A0</td><td>leave unconnected</td><td>noise used as seed</td></tr></table>
+<p class="meta">Leave A0 unconnected (noise gives different seed after every reset).</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Random_RandomNumbers.png" alt="Random.RandomNumbers GraphLang schematic" />
+<h3>Expected result</h3>
+<p>Serial Monitor 9600 baud prints random numbers 0..299 and 10..19 every 50 ms.</p>
+<h2 id="Time_Millis">Time.Millis</h2>
+<div class="example-head"><img src="img/HwArduino_Examples_Time_Millis.png" alt="Time.Millis symbol" /><div><b>Official example:</b> millis() reference<br/><code>HwArduino.Examples.Time.Millis</code></div></div>
+<p>Prints time since start in milliseconds every second.</p>
+<h3>Wiring</h3>
+<p><b>Parts:</b> Board only</p>
+<table><tr><th>Arduino pin</th><th>Connect to</th><th>Note</th></tr><tr><td>USB</td><td>computer</td><td>serial monitor 9600 baud</td></tr></table>
+<p class="meta">No wiring needed.</p>
+<h3>Schematic</h3>
+<img class="schematic" src="img/schematic_Time_Millis.png" alt="Time.Millis GraphLang schematic" />
+<h3>Expected result</h3>
+<p>Serial Monitor 9600 baud prints Time: 0, Time: 1000, ...</p>
+
+</main>
+</div>
+</body>
+</html>

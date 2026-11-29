@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Examples &amp; wiring - GraphLang Raspberry Pi wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Raspberry Pi wiki</a>
+<a href="index.html">Home</a>
+<a href="getting_started.html">Getting started</a>
+<a href="concepts.html">Concepts</a>
+<a href="nodes.html">Node reference</a>
+<a href="examples.html" class="active">Examples &amp; wiring</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a><a href="../arduino_wiki/index.html">Arduino wiki</a></div>
+</nav>
+<main>
+<h1>Examples &amp; wiring</h1>
+<p class="meta">Recipes for schematics built from HwRaspiZero nodes. The data logger and CSV recipes were generated in the IDE and run (C++ and python give the same result);
+the hardware recipes were checked by code generation and compilation only, not yet on a Pi with the parts connected.</p>
+
+<h2 id="logger">1. Data logger to file</h2>
+<p>See <a href="getting_started.html#first">Getting started, step 5</a>. Nodes: <code>Random.seedTime</code>, <code>Random.randomDouble</code>, <code>String.formatDouble</code>, <code>Time.timestamp</code>,
+<code>String.concat</code> &times;3, <code>File.appendText</code>, <code>File.readAll</code>, <code>String.trim</code>, <code>String.split</code>, <code>Console.output</code>.
+Replace the random number by a sensor value (I2C example) and put the chain into a while loop with <code>Time.delayMs</code> for a real logger.</p>
+
+<h2 id="blink">2. Blink LED</h2>
+<table><tr><th>Part</th><th>Connection</th></tr>
+<tr><td>LED + 330 &Omega; resistor</td><td>GPIO18 (pin 12) &rarr; resistor &rarr; LED anode (long leg), cathode &rarr; GND (pin 14)</td></tr></table>
+<ol><li>While loop. Inside: <code>Gpio.write</code> (pin constant 18, value = loop iteration converted to bool, or a feedback node with <code>Not</code>).</li>
+<li><code>Time.delayMs</code> 500 connected by error wires after the write.</li></ol>
+<p>Expected: LED blinks once per second. Generated C++: <code>graphlangGpioWrite(wire_1, wire_2);</code> + <code>usleep(... * 1000U);</code>.</p>
+
+<h2 id="button">3. Button switches LED</h2>
+<table><tr><th>Part</th><th>Connection</th></tr>
+<tr><td>Push button</td><td>GPIO17 (pin 11) &rarr; button &rarr; GND (pin 9)</td></tr>
+<tr><td>LED + 330 &Omega;</td><td>as in Blink, GPIO18</td></tr></table>
+<ol><li>Before the loop: <code>IO.Constants.GpioMode</code> = <code>GPIO_INPUT_PULLUP</code> &rarr; <code>Gpio.mode</code> pin 17.</li>
+<li>In the loop: <code>Gpio.read</code> 17 &rarr; <code>Not</code> (pressed button reads false) &rarr; <code>Gpio.write</code> 18; <code>Time.delayMs</code> 20.</li></ol>
+
+<h2 id="serial">4. Serial echo</h2>
+<table><tr><th>Part</th><th>Connection</th></tr>
+<tr><td>Jumper wire (loopback test)</td><td>TX GPIO14 (pin 8) &harr; RX GPIO15 (pin 10)</td></tr>
+<tr><td>or USB-serial adapter 3.3 V</td><td>adapter RX &larr; pin 8, adapter TX &rarr; pin 10, GND &harr; pin 6</td></tr></table>
+<ol><li><code>Serial.open</code> (<code>"/dev/serial0"</code>, 115200) &rarr; <code>Serial.write</code> (<code>"hello\n"</code>) &rarr; <code>Serial.readLine</code> (timeout 1000) &rarr; <code>Console.output</code> &rarr; <code>Serial.close</code>, chained by error wires.</li></ol>
+<p>Expected with loopback: <code>hello</code>. With an adapter open a terminal on the PC (115200 8N1) and type a line.</p>
+
+<h2 id="i2c">5. I2C temperature sensor (LM75 / TMP102 at 0x48)</h2>
+<table><tr><th>Sensor pin</th><th>Pi</th></tr>
+<tr><td>VCC</td><td>3.3 V (pin 1)</td></tr><tr><td>GND</td><td>GND (pin 6)</td></tr><tr><td>SDA</td><td>GPIO2 (pin 3)</td></tr><tr><td>SCL</td><td>GPIO3 (pin 5)</td></tr></table>
+<ol><li>Check the address: <code>i2cdetect -y 1</code> shows <code>48</code>.</li>
+<li><code>I2C.open</code> (<code>"/dev/i2c-1"</code>, 72) &rarr; <code>I2C.write</code> with array <code>[0]</code> (temperature register) &rarr; <code>I2C.read</code> count 2 &rarr; <code>ArrayIndex</code> 0 and 1.</li>
+<li>Temperature = (byte0 * 256 + byte1) / 256.0 (LM75: 0.5 &deg;C resolution) &rarr; <code>String.formatDouble</code> &rarr; <code>Console.output</code>; <code>I2C.close</code>.</li>
+<li>For one byte registers use <code>I2C.readReg</code> / <code>I2C.writeReg</code>.</li></ol>
+
+<h2 id="spi">6. SPI analog input with MCP3008</h2>
+<table><tr><th>MCP3008 pin</th><th>Pi</th></tr>
+<tr><td>VDD, VREF</td><td>3.3 V (pin 1)</td></tr><tr><td>AGND, DGND</td><td>GND</td></tr><tr><td>CLK</td><td>SCLK GPIO11 (pin 23)</td></tr>
+<tr><td>DOUT</td><td>MISO GPIO9 (pin 21)</td></tr><tr><td>DIN</td><td>MOSI GPIO10 (pin 19)</td></tr><tr><td>CS</td><td>CE0 GPIO8 (pin 24)</td></tr>
+<tr><td>CH0</td><td>potentiometer wiper (outer legs to 3.3 V and GND)</td></tr></table>
+<ol><li><code>SPI.open</code> (<code>"/dev/spidev0.0"</code>, 1000000, mode 0).</li>
+<li><code>SPI.transfer</code> with array <code>[1, 128, 0]</code> (start bit, single ended channel 0) &rarr; rxData.</li>
+<li>Value = (rx[1] AND 3) * 256 + rx[2], range 0..1023 &rarr; <code>Console.output</code>; <code>SPI.close</code>.</li></ol>
+<p>Loopback test without a chip: connect MOSI (pin 19) to MISO (pin 21), <code>transfer [1, 2, 3]</code> returns <code>[1, 2, 3]</code>.</p>
+
+<h2 id="csv">7. Read CSV file line by line</h2>
+<ol><li><code>File.fopenMode</code> (<code>"data.csv"</code>, <code>"r"</code>) &rarr; file reference into a while loop through a tunnel.</li>
+<li>In the loop: <code>File.readLine</code> &rarr; <code>String.split</code> by <code>","</code> &rarr; <code>ArrayIndex</code> &rarr; <code>String.toDouble</code> &rarr; sum in a feedback node.</li>
+<li>Loop condition: <code>File.eof</code> (stop when true). After the loop <code>File.fclose</code> and print the sum.</li></ol>
+<p>The single nodes of this recipe were checked by running the same C++ and python code on test files (readLine, eof, split, toDouble give equal results).</p>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GraphLang – Complete Capabilities</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; max-width: 960px; margin: 2em auto; padding: 0 1em; color: #222; line-height: 1.45; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; }
+  h2 { color: #3a6ea5; margin-top: 1.6em; font-size: 1.2em; }
+  ul { margin: .3em 0; padding-left: 1.3em; }
+  li { margin: .15em 0; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  .meta { color: #666; font-size: .9em; }
+</style>
+</head>
+<body>
+
+<h1>GraphLang – Complete Capabilities</h1>
+<p class="meta">Graphical dataflow programming language: draw a schematic, generate C++ or Python, compile, run, debug and deploy. Status as of November 2026.</p>
+
+<h2>1. Graphical IDE (Draw2D based)</h2>
+<ul>
+  <li>Drag-and-drop nodes from library tree onto canvas, connect ports with wires</li>
+  <li>Automatic AI wire router (<code>AI_Router_1.js</code>) as default routing</li>
+  <li>Undo / redo, delete, rotate, bring to front / back, zoom in / out / normal</li>
+  <li>In-place editors: multiline text, select options, array / cluster value editor</li>
+  <li>Save / load schematic as JSON, upload schematic to server project</li>
+  <li>Synchronization of the same schematic opened in multiple browser tabs</li>
+  <li>Datatype-aware wires (scalars, <code>vector&lt;T&gt;</code>, 2D arrays, clusters, pointers, classes)</li>
+  <li>No built-in front panel by design: GraphLang generates only the C++ / Python backend, the UI is a separate app that talks to it over ZeroMQ (like a web page talks to a server)</li>
+</ul>
+
+<h2>2. Structures (LabVIEW-like)</h2>
+<ul>
+  <li>For loop, While loop, tunnels in/out, feedback node, shift-like iteration</li>
+  <li>Case structure (Multilayered / Multilayered enhanced) with multiple layers</li>
+  <li>Flat Sequence with frames and frame tunnels</li>
+  <li>Return node, ternary operator, terminal output</li>
+  <li>Nested user-defined nodes (subnodes / subVIs) built from schematics</li>
+</ul>
+
+<h2>3. Datatypes</h2>
+<ul>
+  <li>Constants, numeric conversion (<code>ConvertDatatype</code>), slider input</li>
+  <li>Arrays: init, index, append, set element, size, 1D/2D array nodes, vector node</li>
+  <li>Clusters (struct): bundle, unbundle, by name, select option</li>
+  <li>Enums with select option, pointers (create / delete)</li>
+  <li>Classes: <code>ClassDatatype</code> (methods as subnodes) + <code>ClassCallMethod</code></li>
+</ul>
+
+<h2>4. Node Library</h2>
+<ul>
+  <li><b>Math.Basic</b> – add, subtract, multiply, divide, abs, not, toStr</li>
+  <li><b>Math.Double</b> – add, subtract, multiply, divide, sin, cos, sqrt, random (uniform min..max)</li>
+  <li><b>Math.Complex</b> – full <code>std::complex</code> / cmath set (create, real, imag, arg, polar, conj, exp, log, pow, trig &amp; hyperbolic, …)</li>
+  <li><b>SignalProcessing</b> – sine generator, DFT, FFT, convolution</li>
+  <li><b>Console</b> – console log, getchar; <b>File</b> – fopen, fread, fwrite, fclose, file size, folder search</li>
+  <li><b>Sound</b> – miniaudio device init / play waveform / uninit</li>
+  <li><b>Messaging.ZeroMQ</b> – context, socket, bind / connect, subscribe, message, send, sendString (topic + data), recvString (timeout), close, term (C++ cppzmq and pyzmq)</li>
+  <li><b>Messaging.FlatBuffers</b> – <code>encode</code> (Serialize: any wire → binary buffer) and <code>decode</code> (Deserialize: buffer + type wire → value, valid flag, like LabVIEW Unflatten). Supports scalars, strings, <code>vector&lt;T&gt;</code> (also nested), <code>complex&lt;T&gt;</code> and clusters (also nested / with arrays). The .fbs schema is generated from the wire datatype; at compile time the PHP server runs <code>flatc</code> (C++ and Python object API) into the project folder and copies the FlatBuffers headers. Right-click: schema name, show .fbs, generate code on the server for the separate GUI app</li>
+  <li><b>PythonQtGuiLib</b> – load / show / exec PySide6 <code>.ui</code> files (Python only)</li>
+  <li><b>Experimental</b> – InvokeNode (call DLL / .so functions from exports or .h), user code blocks, multiline function block, property node, external in/out ports</li>
+  <li><b>UserDefinedNode</b> – user-created nodes and demos</li>
+</ul>
+
+<h2>5. Hardware Targets</h2>
+<ul>
+  <li><b>Arduino (HwArduino)</b> – complete core API: digital I/O (pinMode, digitalWrite/Read), analog I/O (analogRead/Write, reference, resolution), advanced I/O (tone, noTone, pulseIn, pulseInLong, shiftOut/In), interrupts (attachInterrupt with generated counting ISR, readCounter, detach, interrupts/noInterrupts), time (delay, delayMicroseconds, millis, micros), math (map, constrain, min, max, sq, pow, sqrt), random, bits &amp; bytes, Serial (begin, print with format, println, write, available, read, parseInt/Float, readString, end), constant selectors (PinMode, PinState, InterruptMode, BitOrder, AnalogReference, PrintFormat, pins), 15 examples from official Arduino IDE examples (HwArduino.Examples.*), see <a href="../arduino_wiki/index.html">Arduino wiki</a>; Arduino Nano Serial, String ops, STM digital pin</li>
+  <li><b>Raspberry Pi / Linux (HwRaspiZero)</b> – C++17 and python 3 without external libraries: GPIO over Linux GPIO character device (mode with pull-up/down, write, read, GpioMode selector), Serial UART (open, write, read, readLine with timeout, close), I2C (open, read/write bytes, readReg/writeReg, close), SPI (open, full duplex transfer, close), files (fopenMode, writeLine, readLine, eof, readAll, writeAll, appendText, exists, remove, listDir, mkdir + older fopen/fwrite/fread/fclose/fileSize), strings (concat, length, substring, indexOf, contains, startsWith, equals, upper/lower, trim, replaceAll, split, join, toInt, toDouble, formatDouble, to_string), random (seed, seedTime, randomInt, randomDouble, randomBool), time (delayMs, millis, micros, timestamp), console (output, print, readLine); see <a href="../raspizero_wiki/index.html">Raspberry Pi wiki</a>. Older IO.Digital/IO.Analog nodes are Arduino API (used by Arduino demos)</li>
+  <li>Raspberry Pi remote deployment script (upload, compile, run on device)</li>
+  <li>ESP32 / ESP8266 library folders prepared (no nodes yet)</li>
+</ul>
+
+<h2>6. Code Generation</h2>
+<ul>
+  <li>Schematic → C++ translator (execution order, loops, cases, sequences, subnodes as functions, typedefs for clusters/classes)</li>
+  <li>Schematic → Python translator (same feature set, python-only nodes)</li>
+  <li>Each node defines <code>translateToCppCode</code> / <code>translateToPythonCode</code></li>
+  <li>Server-side compile &amp; run: C++ via g++, Python via <code>compileProjectPython</code> endpoint</li>
+</ul>
+
+<h2>7. Debugging</h2>
+<ul>
+  <li>C++ debugger: browser ↔ websocket ↔ Python ↔ gdb</li>
+  <li>Python debugger: browser ↔ websocket (8889) ↔ bdb</li>
+  <li>Breakpoints on nodes, step through, breakpoint list, variables watch (incl. <code>Array&lt;…&gt;</code>)</li>
+</ul>
+
+<h2>8. Node Authoring Tools</h2>
+<ul>
+  <li>Shape Designer – draw / edit node symbol, ports and center icon, save &amp; upload</li>
+  <li>Inkscape → shape converter (<code>inkscape2shape</code>)</li>
+  <li>Python scripts to build library web page and upload nodes into the database</li>
+  <li>Claude skills: library catalog (<code>graphlang-library</code>), hand-drawn diagram → schematic JSON (<code>graphlang-ocr</code>)</li>
+</ul>
+
+<h2>9. Server Application (PHP + MariaDB)</h2>
+<ul>
+  <li>User registration (email verification), login / logout</li>
+  <li>User projects list, create project, project categories &amp; category tree editor</li>
+  <li>Storage of schematics and nodes in DB, node JavaScript code check</li>
+  <li>Media storage, code editor view, project deployments, OS command execution</li>
+</ul>
+
+<h2>10. Documentation &amp; Demos</h2>
+<ul>
+  <li>JSDoc-generated API documentation (<code>Documentation/jsdoc</code>)</li>
+  <li>Demo schematics: blink, nested blink, FFT 8-bit sine, DFT, complex math, Arduino math/string/serial, sequence, Python UI load, ZeroMQ publisher (random number + string, with Python subscriber example), ZeroMQ + FlatBuffers SensorData cluster publisher with PySide6 GUI (Demo.ZeroMQ.Publisher_FlatBuffers_SensorData + .gui.py), …</li>
+</ul>
+
+<h2>11. Missing vs LabVIEW (assumptions)</h2>
+<p class="meta">Based on a survey of the library folders and source, not runtime tests. "Missing" means not found; some items may exist under another name.</p>
+<ul>
+  <li><b>Basic operators</b> – no comparison (<code>&gt; &lt; == !=</code>, In Range, Max/Min); boolean only <code>Not</code> (no AND / OR / XOR); no Select node</li>
+  <li><b>Strings</b> – missing concatenate, length, substring, search / split, format into / scan from string, case conversion</li>
+  <li><b>Arrays</b> – missing build array, subset, insert / delete, sort, search, reverse, reshape, Max &amp; Min; possibly auto-indexing tunnels and initialized shift registers</li>
+  <li><b>Program flow &amp; concurrency</b> – no event structure, parallel loops / threads, queues, notifiers, semaphores, local / global variables</li>
+  <li><b>Error handling</b> – no error in/out cluster, error chaining or error handler nodes</li>
+  <li><b>Timing</b> – no generic desktop Wait (ms), Wait Until Next ms Multiple, Tick Count, Date/Time, Elapsed Time; no timed loop</li>
+  <li><b>File I/O</b> – only low-level fopen / fread / fwrite / fclose; missing text, spreadsheet, binary, INI, JSON / XML, TDMS files and path functions</li>
+  <li><b>Communication</b> – missing desktop TCP / UDP, HTTP client, VISA-like instrument layer, DAQ, Modbus</li>
+  <li><b>Maths &amp; analysis</b> – missing statistics, FIR / IIR filters, windowing, interpolation, curve fitting, linear algebra, constants (pi, e)</li>
+  <li><b>Data types</b> – missing variant, waveform, timestamp, path, refnums, polymorphic nodes</li>
+  <li><b>Editor</b> – missing Clean Up Diagram, highlight execution, wire probes, broken-run error list, context help, hierarchy view, project explorer</li>
+  <li><b>Build</b> – no standalone executable / installer / shared library builder (only Raspberry Pi deploy)</li>
+</ul>
+<p><b>Suggested priority:</b> (1) comparison, boolean, string and array basics; (2) error clusters and queues for parallel loops; (3) desktop timing nodes and a loop iteration terminal.</p>
+
+</body>
+</html>

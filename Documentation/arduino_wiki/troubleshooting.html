@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Troubleshooting - GraphLang Arduino wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Arduino wiki</a>
+<a href="index.html">Home</a>
+<a href="getting_started.html">Getting started</a>
+<a href="concepts.html">Concepts</a>
+<a href="nodes.html">Node reference</a>
+<a href="examples.html">Examples & wiring</a>
+<a href="troubleshooting.html" class="active">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a></div>
+</nav>
+<main>
+<h1>Troubleshooting</h1>
+<table>
+<tr><th>Symptom</th><th>Cause and fix</th></tr>
+<tr><td><code>'D13' was not declared</code></td><td>D-pin names exist only on some cores. Use number <code>13</code> in <b>ArduinoDigitalPin</b> for Uno / Nano.</td></tr>
+<tr><td><code>invalid conversion from 'int' to 'eAnalogReference'</code> (or PinMode, PinStatus)</td><td>Board core uses enums. Use the constant selector node (not an int constant) and a value valid for the board, e.g. <code>AR_DEFAULT</code> on STM32 / SAMD.</td></tr>
+<tr><td><code>'analogReadResolution' was not declared</code></td><td>Function does not exist on AVR boards (Uno, Nano, Mega).</td></tr>
+<tr><td><code>vector: No such file or directory</code></td><td>Arrays generate <code>std::vector</code>, not available on AVR. Avoid array nodes for AVR boards.</td></tr>
+<tr><td>Serial Monitor shows garbage</td><td>Baud rate in the monitor differs from <code>Serial.begin</code> (examples use 9600).</td></tr>
+<tr><td>Nothing printed</td><td><code>Serial.begin</code> runs after the loop: connect its <i>errorOut</i> to the first node inside the loop so a tunnel is created.</td></tr>
+<tr><td>Calls run in wrong order</td><td>Chain the yellow error ports in the required order (see <a href="concepts.html#order">Concepts</a>).</td></tr>
+<tr><td>Digital input reads random values</td><td>Floating pin: use <code>INPUT_PULLUP</code> or a 10k pull-down / pull-up resistor.</td></tr>
+<tr><td>Interrupt counter jumps by more than 1</td><td>Button bounce; add 100 nF capacitor over the button or ignore counts closer than ~20 ms.</td></tr>
+<tr><td>analogWrite has no effect</td><td>Pin is not PWM capable (Uno: 3, 5, 6, 9, 10, 11).</td></tr>
+<tr><td>tone() breaks PWM</td><td>tone uses timer 2 on AVR, PWM on pins 3 and 11 stops while a tone plays.</td></tr>
+<tr><td>Upload fails</td><td>Wrong board / port in the project settings, missing USB driver (CH340), or serial monitor holds the port.</td></tr>
+</table>
+
+</main>
+</div>
+</body>
+</html>

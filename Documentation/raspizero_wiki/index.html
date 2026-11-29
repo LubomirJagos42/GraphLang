@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home - GraphLang Raspberry Pi wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Raspberry Pi wiki</a>
+<a href="index.html" class="active">Home</a>
+<a href="getting_started.html">Getting started</a>
+<a href="concepts.html">Concepts</a>
+<a href="nodes.html">Node reference</a>
+<a href="examples.html">Examples &amp; wiring</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a><a href="../arduino_wiki/index.html">Arduino wiki</a></div>
+</nav>
+<main>
+<h1>GraphLang Raspberry Pi wiki</h1>
+<p class="meta">Raspberry Pi (Linux) library for GraphLang: 55 new function nodes plus the older HwRaspiZero nodes, a GPIO mode selector and example recipes.</p>
+
+<p>The <code>HwRaspiZero</code> library gives a GraphLang program on a Raspberry Pi (Zero, Zero 2 W, 3, 4, 5) or on any Linux machine everything needed for small
+measurement and control programs: GPIO pins, the serial port (UART), I2C and SPI buses, files and directories, string manipulation, random numbers, time and the console.
+Every node translates to <b>C++17</b> (built by g++) and to <b>python 3</b>, and both programs behave the same.
+No external library is needed - buses and GPIO use the Linux kernel interfaces (<code>/dev/gpiochip0</code>, <code>/dev/serial0</code>, <code>/dev/i2c-1</code>,
+<code>/dev/spidev0.0</code>) directly, so the generated program builds on a fresh Raspberry Pi OS without installing anything.</p>
+
+<h2>Where to start</h2>
+<table>
+<tr><th>Page</th><th>What you find there</th></tr>
+<tr><td><a href="getting_started.html">Getting started</a></td><td>Prepare the Pi (enable I2C/SPI/UART, user groups), generate, compile and run a program.</td></tr>
+<tr><td><a href="concepts.html">Concepts</a></td><td>Execution order with error wires, file and bus handles, pin numbering, how helpers are generated.</td></tr>
+<tr><td><a href="nodes.html">Node reference</a></td><td>Every node: symbol, generated C++ and python, ports and tips.</td></tr>
+<tr><td><a href="examples.html">Examples &amp; wiring</a></td><td>Recipes to build: data logger, blink, button, serial echo, I2C sensor, SPI ADC, CSV parsing.</td></tr>
+<tr><td><a href="troubleshooting.html">Troubleshooting</a></td><td>Permissions, disabled interfaces, Windows test runs, common mistakes.</td></tr>
+</table>
+
+<h2>Library at a glance</h2>
+<table>
+<tr><th>Palette tab</th><th>Nodes</th></tr>
+<tr><td><a href="nodes.html#Gpio">GPIO</a> <span class="meta">(RaspiZero_Gpio)</span></td><td><code>mode</code>, <code>write</code>, <code>read</code></td></tr>
+<tr><td><a href="nodes.html#Serial">Serial port (UART)</a> <span class="meta">(RaspiZero_Serial)</span></td><td><code>open</code>, <code>write</code>, <code>readLine</code>, <code>read</code>, <code>close</code></td></tr>
+<tr><td><a href="nodes.html#I2C">I2C bus</a> <span class="meta">(RaspiZero_I2C)</span></td><td><code>open</code>, <code>write</code>, <code>read</code>, <code>writeReg</code>, <code>readReg</code>, <code>close</code></td></tr>
+<tr><td><a href="nodes.html#SPI">SPI bus</a> <span class="meta">(RaspiZero_SPI)</span></td><td><code>open</code>, <code>transfer</code>, <code>close</code></td></tr>
+<tr><td><a href="nodes.html#File">Files and directories</a> <span class="meta">(RaspiZero_File)</span></td><td><code>fopenMode</code>, <code>writeLine</code>, <code>readLine</code>, <code>eof</code>, <code>readAll</code>, <code>writeAll</code>, <code>appendText</code>, <code>exists</code>, <code>remove</code>, <code>listDir</code>, <code>mkdir</code>, <code>fopen</code>, <code>fwrite</code>, <code>fread</code>, <code>fclose</code>, <code>fileSize</code></td></tr>
+<tr><td><a href="nodes.html#String">String manipulation</a> <span class="meta">(RaspiZero_string)</span></td><td><code>concat</code>, <code>length</code>, <code>substring</code>, <code>indexOf</code>, <code>contains</code>, <code>startsWith</code>, <code>equals</code>, <code>toUpper</code>, <code>toLower</code>, <code>trim</code>, <code>replaceAll</code>, <code>split</code>, <code>join</code>, <code>toInt</code>, <code>toDouble</code>, <code>formatDouble</code>, <code>to_string</code></td></tr>
+<tr><td><a href="nodes.html#Random">Random numbers</a> <span class="meta">(RaspiZero_Random)</span></td><td><code>seed</code>, <code>seedTime</code>, <code>randomInt</code>, <code>randomDouble</code>, <code>randomBool</code></td></tr>
+<tr><td><a href="nodes.html#Time">Time</a> <span class="meta">(RaspiZero_Time)</span></td><td><code>delayMs</code>, <code>millis</code>, <code>micros</code>, <code>timestamp</code>, <code>waitUntilNextMs</code></td></tr>
+<tr><td><a href="nodes.html#Console">Console</a> <span class="meta">(RaspiZero_Console)</span></td><td><code>print</code>, <code>readLine</code>, <code>output</code></td></tr>
+<tr><td><a href="nodes.html#constants">Constants</a> <span class="meta">(RaspiZero_Constants)</span></td><td><code>GpioMode</code></td></tr>
+</table>
+
+<div class="note">Each node also shows a short help in the IDE: select the node and look at the documentation pane on the right, click a port there to see what it expects.</div>
+
+</main>
+</div>
+</body>
+</html>

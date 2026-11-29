@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home - GraphLang Arduino wiki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; color: #222; line-height: 1.5; background: #fff; }
+  .layout { display: flex; min-height: 100vh; }
+  nav { width: 230px; flex: none; background: #f4f6f8; border-right: 1px solid #dde2e7; padding: 1.2em 1em; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav .brand { font-weight: 700; color: #3a6ea5; margin-bottom: .8em; display: block; text-decoration: none; }
+  nav a { display: block; color: #333; text-decoration: none; padding: .25em .5em; border-radius: 4px; }
+  nav a:hover { background: #e4e9ee; }
+  nav a.active { background: #3a6ea5; color: #fff; }
+  nav .sub a { font-size: .9em; padding-left: 1.2em; color: #555; }
+  nav .back { margin-top: 1.5em; font-size: .85em; }
+  main { flex: 1; max-width: 1000px; padding: 1.5em 2.5em 4em; }
+  h1 { border-bottom: 2px solid #3a6ea5; padding-bottom: .3em; margin-top: .2em; }
+  h2 { color: #3a6ea5; margin-top: 1.8em; border-bottom: 1px solid #e3e7eb; padding-bottom: .2em; }
+  h3 { margin-top: 1.4em; }
+  code { background: #f1f3f5; padding: 0 .3em; border-radius: 3px; font-size: .92em; }
+  pre { background: #f6f8fa; border: 1px solid #e3e7eb; border-radius: 4px; padding: .8em 1em; overflow-x: auto; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: .93em; }
+  th, td { border: 1px solid #dde2e7; padding: .35em .6em; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .node { display: flex; gap: 1.2em; align-items: flex-start; border-bottom: 1px solid #eef1f4; padding: .8em 0; }
+  .node img { width: 116px; flex: none; }
+  .node .body { flex: 1; }
+  .node h3 { margin: 0 0 .2em; font-size: 1.05em; }
+  .tip { background: #fff8e1; border-left: 3px solid #f0c040; padding: .4em .7em; margin: .5em 0; font-size: .93em; }
+  .note { background: #eef5fc; border-left: 3px solid #3a6ea5; padding: .5em .8em; margin: .8em 0; }
+  .schematic { max-width: 100%; border: 1px solid #dde2e7; border-radius: 4px; margin: .5em 0; }
+  .meta { color: #666; font-size: .9em; }
+  .toc { columns: 2; }
+  .example-head { display: flex; gap: 1em; align-items: center; }
+  .example-head img { width: 76px; }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">GraphLang Arduino wiki</a>
+<a href="index.html" class="active">Home</a>
+<a href="getting_started.html">Getting started</a>
+<a href="concepts.html">Concepts</a>
+<a href="nodes.html">Node reference</a>
+<a href="examples.html">Examples & wiring</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<div class="back"><a href="../../../../index.php">&larr; GraphLang home</a><a href="../complete_graphlang_capabilities/index.html">GraphLang capabilities</a></div>
+</nav>
+<main>
+<h1>GraphLang Arduino wiki</h1>
+<p class="meta">Arduino core library for GraphLang: 46 function nodes, 8 constant selectors and 15 examples rewritten from official Arduino IDE examples.</p>
+
+<p>The <code>HwArduino</code> library covers the functions of the official Arduino language reference: digital and analog I/O, advanced I/O (tone, pulseIn, shiftOut),
+interrupts, time, math, random numbers, bits and bytes, and the serial port. Every node generates the original Arduino function call, so the generated
+sketch looks like code you would write in the Arduino IDE and is built by PlatformIO for the board selected in the project (Uno, Nano, Mega, STM32, ESP32 ...).
+All nodes and examples were compile-tested with the STM32 Arduino core (nucleo_f401re); a few functions exist only on some boards, the node help says which.</p>
+
+<h2>Where to start</h2>
+<table>
+<tr><th>Page</th><th>What you find there</th></tr>
+<tr><td><a href="getting_started.html">Getting started</a></td><td>Set up a project, open an example, compile and upload it to a board.</td></tr>
+<tr><td><a href="concepts.html">Concepts</a></td><td>How a schematic becomes <code>setup()</code>, loops, error wires for execution order, constant selectors.</td></tr>
+<tr><td><a href="nodes.html">Node reference</a></td><td>Every node: symbol, generated C++, ports and tips.</td></tr>
+<tr><td><a href="examples.html">Examples &amp; wiring</a></td><td>15 examples with parts list, wiring table, schematic picture and expected result.</td></tr>
+<tr><td><a href="troubleshooting.html">Troubleshooting</a></td><td>Common compile errors and hardware problems.</td></tr>
+</table>
+
+<h2>Library at a glance</h2>
+<table>
+<tr><th>Palette tab</th><th>Nodes</th></tr>
+<tr><td><a href="nodes.html#IO_Digital">Digital I/O</a> <span class="meta">(Arduino_Digital)</span></td><td><code>pinMode</code>, <code>digitalWrite</code>, <code>digitalRead</code></td></tr>
+<tr><td><a href="nodes.html#IO_Analog">Analog I/O</a> <span class="meta">(Arduino_Analog)</span></td><td><code>analogRead</code>, <code>analogWrite</code>, <code>analogReference</code>, <code>analogReadResolution</code>, <code>analogWriteResolution</code></td></tr>
+<tr><td><a href="nodes.html#IO_Advanced">Advanced I/O</a> <span class="meta">(Arduino_Advanced)</span></td><td><code>tone</code>, <code>noTone</code>, <code>pulseIn</code>, <code>pulseInLong</code>, <code>shiftOut</code>, <code>shiftIn</code></td></tr>
+<tr><td><a href="nodes.html#Interrupts">Interrupts</a> <span class="meta">(Arduino_Interrupts)</span></td><td><code>attachInterrupt</code>, <code>readCounter</code>, <code>detachInterrupt</code>, <code>interrupts</code>, <code>noInterrupts</code></td></tr>
+<tr><td><a href="nodes.html#Time">Time</a> <span class="meta">(Arduino_Time)</span></td><td><code>millis</code>, <code>micros</code>, <code>delay</code>, <code>delayMicroseconds</code></td></tr>
+<tr><td><a href="nodes.html#Math">Math</a> <span class="meta">(Arduino_Math)</span></td><td><code>map</code>, <code>constrain</code>, <code>min</code>, <code>max</code>, <code>sq</code>, <code>pow</code>, <code>sqrt</code></td></tr>
+<tr><td><a href="nodes.html#Random">Random numbers</a> <span class="meta">(Arduino_Random)</span></td><td><code>random</code>, <code>randomSeed</code></td></tr>
+<tr><td><a href="nodes.html#Bits">Bits and bytes</a> <span class="meta">(Arduino_Bits)</span></td><td><code>bitRead</code>, <code>bitWrite</code>, <code>bitSet</code>, <code>bitClear</code>, <code>highByte</code>, <code>lowByte</code></td></tr>
+<tr><td><a href="nodes.html#Serial">Serial communication</a> <span class="meta">(Arduino_Serial)</span></td><td><code>print</code>, <code>write</code>, <code>available</code>, <code>read</code>, <code>parseInt</code>, <code>parseFloat</code>, <code>readString</code>, <code>end</code></td></tr>
+<tr><td><a href="nodes.html#constants">Constants</a> <span class="meta">(Arduino_Constants)</span></td><td><code>ArduinoDigitalPin</code>, <code>ArduinoAnalogPin</code>, <code>PinMode</code>, <code>PinState</code>, <code>InterruptMode</code>, <code>BitOrder</code>, <code>AnalogReference</code>, <code>PrintFormat</code></td></tr>
+<tr><td><a href="examples.html">Examples</a> <span class="meta">(Arduino_Examples)</span></td><td><code>Blink</code>, <code>AnalogReadSerial</code>, <code>DigitalReadSerial</code>, <code>ReadAnalogVoltage</code>, <code>Button</code>, <code>InputPullupSerial</code>, <code>tonePitchFollower</code>, <code>AnalogInOutSerial</code>, <code>Fading</code>, <code>ASCIITable</code>, <code>Ping</code>, <code>ShiftOutCounter</code>, <code>InterruptCounter</code>, <code>RandomNumbers</code>, <code>Millis</code></td></tr>
+</table>
+
+<div class="note">Each node also shows a short help in the IDE: select the node and look at the documentation pane on the right, click a port there to see what it expects.</div>
+
+</main>
+</div>
+</body>
+</html>
