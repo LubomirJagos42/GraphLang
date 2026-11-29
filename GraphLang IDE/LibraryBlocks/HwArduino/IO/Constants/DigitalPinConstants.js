@@ -1,9 +1,86 @@
 HwArduino.IO.Constants.DigitalPinConstants = HwArduino.CommonParent.extend({
 NAME: "HwArduino.IO.Constants.DigitalPinConstants",
-init: function(attr)
+
+init: function(attr, setter, getter)
 {
-    this._super($.extend({width: 42, height: 42, flagAutoCreatePorts: true}, attr));
+     this._super($.extend({stroke:0, bgColor:null, width:60, height:60, flagAutoCreatePorts: false}, attr), setter, getter);
+     var port;
+     this.persistPorts=false;
 },
+
+createShapeElement: function()
+{
+     var shape = this._super();
+     this.originalWidth = 60;
+     this.originalHeight = 60;
+     return shape;
+},
+
+createSet: function(){
+        this.canvas.paper.setStart();
+        // BoundingBox
+        shape = this.canvas.paper.path("M0,0 L60,0 L60,60 L0,60");
+        shape.attr({"stroke":"none","stroke-width":0,"fill":"none"});
+        shape.data("name","BoundingBox");
+
+        // Rectangle
+        shape = this.canvas.paper.path('M0,0L60,0L60,60L0,60Z');
+        shape.attr({"stroke":"#303030","stroke-width":1,"fill":"#FFFFFF","opacity":1});
+        shape.data("name","Rectangle");
+
+        // Rectangle
+        shape = this.canvas.paper.path('M18,19L42,19L42,39L18,39Z');
+        shape.attr({"stroke":"#303030","stroke-width":1,"fill":"#303030","opacity":1});
+        shape.data("name","Rectangle");
+
+        // Line
+        shape = this.canvas.paper.path('M22,15L22,19');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Line
+        shape = this.canvas.paper.path('M22,39L22,43');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Line
+        shape = this.canvas.paper.path('M30,15L30,19');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Line
+        shape = this.canvas.paper.path('M30,39L30,43');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Line
+        shape = this.canvas.paper.path('M38,15L38,19');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Line
+        shape = this.canvas.paper.path('M38,39L38,43');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Label
+        shape = this.canvas.paper.text(0,0,'D');
+        shape.attr({"x":30,"y":29,"text-anchor":"middle","text":"D","font-size":10,"stroke":"none","fill":"#FFFFFF","font-weight":"bold","stroke-width":0,"opacity":1});
+        shape.data("name","Label");
+
+        // Label
+        shape = this.canvas.paper.text(0,0,'Arduino');
+        shape.attr({"x":30,"y":9,"text-anchor":"middle","text":"Arduino","font-size":10,"stroke":"none","fill":"#080808","font-weight":"normal","stroke-width":0,"opacity":1});
+        shape.data("name","Label");
+
+        // Label
+        shape = this.canvas.paper.text(0,0,'pins');
+        shape.attr({"x":30,"y":51,"text-anchor":"middle","text":"pins","font-size":12,"stroke":"none","fill":"#080808","font-weight":"bold","stroke-width":0,"opacity":1});
+        shape.data("name","Label");
+
+        return this.canvas.paper.setFinish();
+},
+
 jsonDocument: [
   {
     "type": "GraphLang.Shapes.Basic.EnumNode",
@@ -1904,8 +1981,10 @@ getPersistentAttributes : function(){
     });
     return memento;
 },
-setPersistentAttributes : function(memento){
+setPersistentAttributes: function(memento){
+    var symbolWidth = this.getWidth(), symbolHeight = this.getHeight();  //keep size from init(), old schematics stored other sizes
     this._super(memento);
+    this.setDimension(symbolWidth, symbolHeight);
     this.resetChildren();
     $.each(memento.labels, $.proxy(function(i,json){
         var figure =  eval("new "+json.type+"()");
@@ -1913,5 +1992,8 @@ setPersistentAttributes : function(memento){
         var locator =  eval("new "+json.locator+"()");
         this.add(figure, locator);
     },this));
-}
+},
+
+symbolPicture: "data:image/png;base64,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",
+
 });

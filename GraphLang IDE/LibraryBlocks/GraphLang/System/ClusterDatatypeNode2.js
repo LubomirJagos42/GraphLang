@@ -263,16 +263,58 @@ GraphLang.Shapes.Basic.Loop2.ClusterDatatypeNode2 = GraphLang.Shapes.Basic.Loop2
    * @method getItemNamesDatatypesIndexes
    * @returns {*[]} array of names, indexes, datatypes of each items, useful for validation bundler, unbundler nodes
    */
+  /**
+   * @method getItemDatatype
+   * @param {Object} figureObj - item inside cluster
+   * @returns {string} datatype of item as it is used for wires and struct member, ie. ArrayNode.getDatatype() returns item datatype
+   *    but array member is std::vector<T> which is given by its output port
+   */
+  getItemDatatype: function(figureObj){
+    if (!figureObj || !figureObj.getDatatype) return "undefined";
+    if (figureObj.NAME.toLowerCase().search("clusterdatatype") === -1 && typeof figureObj.getOutputPort === "function"){
+      let outputPort = figureObj.getOutputPort(0);
+      if (outputPort && typeof outputPort.getDatatype === "function"){
+        let portDatatype = outputPort.getDatatype();
+        if (portDatatype) return portDatatype;
+      }
+    }
+    return figureObj.getDatatype();
+  },
+
+  /**
+   * @method getItemMemberName
+   * @param {Object} figureObj - item inside cluster
+   * @returns {string} struct/class member name of item = item label (same name is used by BundleByName/UnbundleByName)
+   */
+  getItemMemberName: function(figureObj){
+    if (figureObj.NAME.toLowerCase().search("clusterdatatype") > -1) return figureObj.getName();
+    if (figureObj.userData && figureObj.userData.nodeLabel) return figureObj.userData.nodeLabel;
+    return figureObj.getVariableName ? figureObj.getVariableName() : "item";
+  },
+
+  /**
+   * @method renameDeclarationToMember
+   * @description item declaration uses its variable name (ie. array_<id>_<label>, cluster_<id>), inside cluster member is named by label
+   * @returns {string}
+   */
+  renameDeclarationToMember: function(figureObj, declarationCode){
+    let memberName = this.getItemMemberName(figureObj);
+    let variableName = figureObj.getVariableName ? figureObj.getVariableName() : memberName;
+    if (variableName && variableName !== memberName) declarationCode = String(declarationCode).replace(variableName, memberName);
+    return declarationCode;
+  },
+
   getItemNamesDatatypesIndexes: function(){
     this.getAssignedFigures(true);                                                  //first recalculate all nodes inside cluster
 
     let itemNamesDatatypes = [];
+    let clusterObj = this;
     this.getAssignedFigures().each(function(figureIndex, figureObj){
       if (!figureObj.getDatatype) return;                                         //continue just for figures which have datatype function
       if (figureObj.userData && figureObj.userData.nodeLabel){
         itemNamesDatatypes[figureObj.userData.nodeLabel] = {
           index: figureObj.userData.clusterItemIndex,
-          datatype: figureObj.getDatatype()
+          datatype: clusterObj.getItemDatatype(figureObj)
         };
       }else if (figureObj.NAME.toLowerCase().search("clusterdatatype") > -1){
         itemNamesDatatypes[figureObj.getName()] = {
@@ -538,9 +580,10 @@ GraphLang.Shapes.Basic.Loop2.ClusterDatatypeNode2 = GraphLang.Shapes.Basic.Loop2
     });
     
     cCode += "typedef struct " + this.getDatatype() + " {\n";       //dereferencing datatype
+    let clusterObj = this;
     allFigures.each(function(figureIndex, figureObj){
       if (figureObj.translateToCppCodeDeclaration){
-        cCode += "\t" + figureObj.translateToCppCodeDeclaration(funcParams);
+        cCode += "\t" + clusterObj.renameDeclarationToMember(figureObj, figureObj.translateToCppCodeDeclaration(funcParams));      //member named by item label (as BundleByName/UnbundleByName use it)
       }else if (figureObj.getDatatype){
         cCode += "\t" + figureObj.getDatatype() + " " + figureObj.userData.nodeLabel + ";\n";
       }
@@ -575,6 +618,75 @@ GraphLang.Shapes.Basic.Loop2.ClusterDatatypeNode2 = GraphLang.Shapes.Basic.Loop2
     });
 
     return cCode;
+  },
+
+  /**************************************************************************************************************************************
+   *    TRANSLATE TO Python functions
+   *    cluster is python class with members created in __init__ (same member names as C++ struct), C++ copies struct when assigned
+   *    so python assignment uses copy.deepcopy()
+   **************************************************************************************************************************************/
+
+  /**
+   *  @method getOrderedItemsCopy
+   *  @returns {Object[]} items with datatype sorted by cluster index (getAssignedFigures() list is not modified)
+   */
+  getOrderedItemsCopy: function(){
+    this.addItemsIndexes();
+    var items = [];
+    this.getAssignedFigures().each(function(figureIndex, figureObj){
+      if (figureObj.getDatatype) items.push(figureObj);
+    });
+    items.sort(function(a, b){ return parseInt(a.userData.clusterItemIndex) - parseInt(b.userData.clusterItemIndex); });
+    return items;
+  },
+
+  translateToPythonCodeImport: function(){
+    return "import copy";
+  },
+
+  translateToPythonCodeTypeDefinition: function(funcParams){
+    let translatorObj = (funcParams && Object.hasOwn(funcParams, "translatorObj")) ? funcParams.translatorObj : null;
+    let items = this.getOrderedItemsCopy();
+
+    //nested clusters type definition first, RECURSIVE
+    for (let figureObj of items){
+      if (figureObj.NAME.toLowerCase().search('cluster') > -1 && figureObj.translateToPythonCodeTypeDefinition && translatorObj){
+        translatorObj.translateToPythonCodeTypeDefinitionArray.push(figureObj.translateToPythonCodeTypeDefinition({translatorObj: translatorObj}));
+        translatorObj.addAdditionalId(figureObj.getId());
+      }
+    }
+
+    let indent = GraphLang.Utils.PYTHON_INDENT;
+    let pythonCode = "class " + this.getDatatype() + ":\n";
+    pythonCode += indent + "def __init__(self):\n";
+    let membersCode = "";
+    for (let figureObj of items){
+      if (figureObj.translateToPythonCodeDeclaration){
+        let declarationCode = this.renameDeclarationToMember(figureObj, figureObj.translateToPythonCodeDeclaration({translatorObj: translatorObj, translateTerminalsDeclaration: true}));
+        for (let line of String(declarationCode).split("\n")){
+          if (line.trim() === "" || line.trim().startsWith("#")) continue;
+          membersCode += indent + indent + "self." + line.trim() + "\n";
+        }
+      }else if (figureObj.getDatatype && figureObj.userData && figureObj.userData.nodeLabel){
+        membersCode += indent + indent + "self." + figureObj.userData.nodeLabel + " = None\n";
+      }
+    }
+    if (membersCode === "") membersCode = indent + indent + "pass\n";
+    pythonCode += membersCode;
+    return pythonCode;
+  },
+
+  translateToPythonCodeDeclaration: function(){
+    return this.getVariableName() + " = " + this.getDatatype() + "()\n";
+  },
+
+  translateToPythonCode: function(){
+    let pythonCode = "";
+    let variableName = this.getVariableName();
+    this.getOutputPort(0).getConnections().each(function(connectionIndex, connectionObj){
+        pythonCode += connectionObj.getVariableName() + " = copy.deepcopy(" + variableName + ")\n";
+    });
+    return pythonCode;
   }
 
 });

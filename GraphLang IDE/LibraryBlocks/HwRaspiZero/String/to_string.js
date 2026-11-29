@@ -195,4 +195,20 @@ translateToCppCode: function(){
        cCode += out1 + " = std::to_string(" + in1 + ");\n";
        return cCode;
      },
+
+    translateToCppCodeImport: function(){
+        return "#include <string>";
+    },
+
+    translateToPythonCode: function(){
+       let in1 = this.getInputPort("in1");
+       if (in1.getConnections().getSize() == 0) return "# ERROR: HwRaspiZero.String.to_string input in1 not connected\n";
+       let in1WireName = in1.getConnections().first().getVariableName();
+       let pythonCode = "";
+       this.getOutputPort("out1").getConnections().each(function(connectionIndex, connectionObj){
+           pythonCode += connectionObj.getVariableName() + " = str(" + in1WireName + ")\n";
+       });
+       if (pythonCode == "") pythonCode = "# HwRaspiZero.String.to_string output not connected\n";
+       return pythonCode;
+     },
 });

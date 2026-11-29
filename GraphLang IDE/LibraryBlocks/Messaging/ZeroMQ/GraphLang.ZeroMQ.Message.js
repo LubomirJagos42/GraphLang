@@ -140,7 +140,8 @@ GraphLang.ZeroMQ.Message = GraphLang.ZeroMQ.CommonParent.extend({
 
         let pythonCode = "";
         let messageVariableName = this.zmqVariableName("zmqMessage");
-        pythonCode += `${messageVariableName} = str(${messageStrWireName}).encode("utf-8")\n`;
+        //bytes (ie. FlatBuffers buffer from GraphLang.FlatBuffers.Serialize) are sent unchanged
+        pythonCode += `${messageVariableName} = ${messageStrWireName} if isinstance(${messageStrWireName}, (bytes, bytearray)) else str(${messageStrWireName}).encode("utf-8", "surrogateescape")\n`;
         pythonCode += this.zmqAssignOutput("message_ref", messageVariableName, "\n");
         pythonCode += this.zmqErrorPassThrough("\n", "None");
         return pythonCode;

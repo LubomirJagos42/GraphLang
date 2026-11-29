@@ -239,7 +239,7 @@ GraphLang.Shapes.Basic.UnbundleByName = draw2d.shape.layout.FlexGridLayout.exten
                                    var colorObj = new GraphLang.Utils.Color();
                                    emitter.setText(key);
                                    portObj = emitter.getOutputPort(0)
-                                   portObj.userData.datatype = itemObj.getDatatype();
+                                   portObj.userData.datatype = emitter.getParent().getParent().getConnectedCluster().getItemDatatype(itemObj);
                                    portObj.useGradient = false;
                                    portObj.setBackgroundColor(colorObj.getByName(itemObj.getDatatype()));
                                }else{
@@ -309,7 +309,7 @@ GraphLang.Shapes.Basic.UnbundleByName = draw2d.shape.layout.FlexGridLayout.exten
           var currentItemLabel = this.getParent().getText();
           var itemClusterObj = connectedCluster.getItemByLabel(currentItemLabel);
 
-          if (itemClusterObj) return itemClusterObj.getDatatype();
+          if (itemClusterObj) return connectedCluster.getItemDatatype ? connectedCluster.getItemDatatype(itemClusterObj) : itemClusterObj.getDatatype();
           else return "undefined";
       }
       outputPort.getExecutionOrder = function(){
@@ -322,7 +322,7 @@ GraphLang.Shapes.Basic.UnbundleByName = draw2d.shape.layout.FlexGridLayout.exten
           var connectedCluster = unbundlerObj.getConnectedCluster();                        //this must be called as anonym function to get connected cluster at time of validation
           var currentItemLabel = this.getText();
           var itemClusterObj = connectedCluster.getItemByLabel(currentItemLabel);
-          return itemClusterObj.getDatatype();
+          return connectedCluster.getItemDatatype ? connectedCluster.getItemDatatype(itemClusterObj) : itemClusterObj.getDatatype();
       }
 
       outputPort.getTopParentNode = function(){
@@ -484,7 +484,17 @@ GraphLang.Shapes.Basic.UnbundleByName = draw2d.shape.layout.FlexGridLayout.exten
         *   This will obtain reference to cluster object on helper canvas and check each item in ubnudler if it's real cluster item by label.
         *   If item in unbundler is not in cluster it will be marked somehow to be visible to user.
         */
-       let clusterObj = GraphLang.Utils.getClusterDatatypeDefinitionFromUserDefinedNode(connectedClusterDatatype);
+       let clusterObj = this.getConnectedCluster();      //cluster on current canvas (or found through connected node)
+       if (clusterObj == null) clusterObj = GraphLang.Utils.getClusterDatatypeDefinitionFromUserDefinedNode(connectedClusterDatatype);
+       if (clusterObj == null){
+           errorList.add({
+               canvasOwnerName: canvasOwnerName,
+               figureId: this.getId(),
+               figureName: this.NAME,
+               message: "CLUSTER_TYPEDEFINITION_NOT_FOUND"
+           });
+           return errorList;
+       }
        this.items.getChildren().each(function(itemIndex, itemObj){
            let isUnbundleItemInCluster = clusterObj.getItemByLabel(itemObj.getText());
            if (!isUnbundleItemInCluster){
@@ -518,6 +528,18 @@ GraphLang.Shapes.Basic.UnbundleByName = draw2d.shape.layout.FlexGridLayout.exten
       });        
 
       return cCode;
+    },
+
+    translateToPythonCode: function(){
+      let pythonCode = "# UnbundleByName\n";
+      let inputWire = this.portClusterType.getConnections().first();
+      if (!inputWire) return pythonCode + "# ERROR: UnbundleByName cluster input is not connected\n";
+      this.items.getChildren().each(function(itemIndex, itemObj){
+        itemObj.getOutputPort(0).getConnections().each(function(connectionIndex, connectionObj){
+            pythonCode += connectionObj.getVariableName() + " = " + inputWire.getVariableName() + "." + itemObj.getText() + "\n";
+        });
+      });
+      return pythonCode;
     }
 
 });

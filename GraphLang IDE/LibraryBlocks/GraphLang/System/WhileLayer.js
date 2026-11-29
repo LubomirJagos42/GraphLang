@@ -218,15 +218,17 @@ GraphLang.Shapes.Basic.Loop2.WhileLayer = GraphLang.Shapes.Basic.Loop2.extend({
     this.sortAssignedFiguresByExecutionOrderPermanently();  //sort nodes again, they are sorted in get internal wires, but that is not call all the time
 
     this.getAssignedFigures().each(function(figIndex, figObj){
-        //Getting import statements
-        if (figObj.translateToCppCodeImport){
-            if (typeof figObj.translateToCppCodeImport() === "string") loopObj.translateToCppCodeImportArray.push(figObj.translateToCppCodeImport());
-            if (figObj.translateToCppCodeImport().each){
-                figObj.translateToCppCodeImport().each(function(strIndex, strObj){
-                    if (typeof strObj === "string") loopObj.translateToCppCodeImportArray.push(strObj);
-                });
-            }
-        }
+        //Getting import statements and libraries, they go directly into translator lists (loop imports are read by translator BEFORE loop is translated,
+        //so pushing into loopObj list here was too late and includes of nodes inside while loop were missing), string | Array | ArrayList supported
+        let importTargetList = translatorObj !== null ? translatorObj.translateToCppCodeImportArray : loopObj.translateToCppCodeImportArray;
+        let pushStrings = (value, targetList) => {
+            if (!value || !targetList) return;
+            if (typeof value === "string") targetList.push(value);
+            else if (Array.isArray(value)) value.forEach((strObj) => { if (typeof strObj === "string") targetList.push(strObj); });
+            else if (value.each) value.each((strIndex, strObj) => { if (typeof strObj === "string") targetList.push(strObj); });
+        };
+        if (figObj.translateToCppCodeImport) pushStrings(figObj.translateToCppCodeImport(), importTargetList);
+        if (figObj.translateToCppCodeLibraries && translatorObj !== null) pushStrings(figObj.translateToCppCodeLibraries(), translatorObj.translateToCppCodeLibrariesList);
 
       //Getting clusters and objects type definitions
       if (figObj.translateToCppCodeDeclaration && figObj.NAME.toLowerCase().search("feedbacknode") == -1) cCode += figObj.translateToCppCodeDeclaration().replaceAll("\n", "\n\t") ;

@@ -695,107 +695,137 @@ GraphLang.Shapes.Basic.Loop2.Multilayered3 = GraphLang.Shapes.Basic.Loop2.extend
         parentObj.setLayerVisible(activeLayer, true);
     },
 
+    /**
+     * @method getSelectorInfo
+     * @returns {Object} {wireName, isString} wire connected to layer selector, wireName is null if selector is not connected
+     */
+    getSelectorInfo: function(){
+        let selectorPortWires = this.selectorPort ? this.selectorPort.getConnections() : null;
+        if (selectorPortWires == null || selectorPortWires.getSize() == 0) return {wireName: null, isString: false};
+        let selectorWire = selectorPortWires.first();
+        let selectorDatatype = "";
+        try{
+            let sourcePort = selectorWire.getSource();
+            let sourceParent = sourcePort.getParent();
+            if (sourceParent && sourceParent.NAME.toLowerCase().search("tunnel") > -1 && sourceParent.getDatatype) selectorDatatype = sourceParent.getDatatype();
+            else if (sourcePort.getDatatype) selectorDatatype = sourcePort.getDatatype();
+            if (!selectorDatatype) selectorDatatype = sourcePort.userData.datatype;
+        }catch(e){}
+        return {wireName: selectorWire.getVariableName(), isString: String(selectorDatatype).toLowerCase().search("string") > -1};
+    },
+
+    /**
+     * @method getLayerCaseValue
+     * @param {Object} layerObj
+     * @param {boolean} isString - selector is string, value is put into quotes
+     * @returns {string} value of layer used in comparison with selector
+     */
+    getLayerCaseValue: function(layerObj, isString){
+        let layerText = (layerObj.userData && layerObj.userData.layerText !== undefined) ? String(layerObj.userData.layerText) : "";
+        if (isString) return JSON.stringify(layerText);
+        return layerText;
+    },
+
     /*****************************************************************************************************************************************************
      *    TRANSLATE TO C/C++ functions
      *****************************************************************************************************************************************************/
 
+    /**
+     * @description Each layer is translated into if / else if block, layer code assigns wires going out of right tunnels, so there is
+     * no code after structure (translateToCppCodePost() returns empty string).
+     */
     translateToCppCode: function(funcParams = {}) {
         let loopObj = this;
 
         let codeLinesOffset = Object.hasOwn(funcParams, "codeLinesOffset") ? funcParams.codeLinesOffset : 0;
-        let compileErrorLines = Object.hasOwn(funcParams, "compileErrorLines") ? funcParams.compileErrorLines : null;
-        let breakpointParentId = Object.hasOwn(funcParams, "breakpointParentId") ? funcParams.breakpointParentId : null;
-
         let translatorObj = Object.hasOwn(funcParams, "translatorObj") ? funcParams.translatorObj : null;
         let lineNumberToFind = Object.hasOwn(funcParams, "lineNumberToFind") ? funcParams.lineNumberToFind : null;
-        let nodeName = Object.hasOwn(funcParams, "nodeName") ? funcParams.nodeName : "";
 
         this.getUserData().wasTranslatedToCppCode = true;
         this.translateToCppCodeImportArray.clear();
         this.translateToCppCodeBreakpointList.clear();
         this.translateToCppCodeWatchList.clear();
 
-        /*
-         *  Going thorugh all layers and ask them to translate into C/C++ code
-         */
-        cCode = "";
-
+        let cCode = "";
+        cCode += "/* BEGIN CASE STRUCTURE */\n";
         cCode += this.getTunnelsDeclarationCppCode({
             lineNumberToFind: lineNumberToFind !== null ? lineNumberToFind - 1 : null,
             translatorObj: translatorObj
         });
 
-        selectorPortWires = this.selectorPort.getConnections();
-        selectorPortDatatype = "undefined";
-        try {
-            selectorPortDatatype = selectorPortWires.first().getSource().userData.datatype;
-        }catch(e){
-
-        }
+        let selectorInfo = this.getSelectorInfo();
 
         this.getAllLayers().each(function (layerIndex, layerObj) {
-            if (selectorPortWires != null && selectorPortWires.getSize() > 0) {
-                if (["String", "string"].includes(selectorPortDatatype)) {
-                    cCode += "if(" + selectorPortWires.first().getVariableName() + " == \"" + layerObj.userData.layerText + "\"){\n";
-                } else {
-                    cCode += "if(" + selectorPortWires.first().getVariableName() + " == " + layerObj.userData.layerText + "){\n";
-                }
-            } else {
-                cCode += "if(/* selectorPort not connected*/){\n";
-            }
+            let conditionStr = selectorInfo.wireName === null ?
+                "false /* selectorPort not connected */" :
+                selectorInfo.wireName + " == " + loopObj.getLayerCaseValue(layerObj, selectorInfo.isString);
+            cCode += (layerIndex == 0 ? "if (" : "else if (") + conditionStr + "){\n";
 
-
-            //original translate method for layer passing func params without adjusting line number to find if used
-            // cCode += layerObj.translateToCppCode(funcParams);
-
-            //trying to fix searching for node by line number, unwrap funcParams and modify just needed properties
             let lineCountBefore = GraphLang.Utils.getLineCount(cCode);
-            cCode += layerObj.translateToCppCode({
+            let layerCode = layerObj.translateToCppCode({
                 ...funcParams,
                 nodeId: layerObj.getId(),
                 codeLinesOffset: codeLinesOffset + lineCountBefore,
                 lineNumberToFind: lineNumberToFind !== null ? lineNumberToFind - lineCountBefore : null,
             });
+            cCode += layerCode.split("\n").map((lineStr) => lineStr.length > 0 ? "\t" + lineStr : lineStr).join("\n");
+            if (!cCode.endsWith("\n")) cCode += "\n";
+            cCode += "}\n";
 
-            cCode += "}\n"
+            if (layerObj.getBreakpointList) layerObj.getBreakpointList().each(function(i, bpObj){ loopObj.translateToCppCodeBreakpointList.add(bpObj); });
+            if (layerObj.getWatchList) layerObj.getWatchList().each(function(i, watchObj){ loopObj.translateToCppCodeWatchList.add(watchObj); });
         });
-
-        //multilayered structure output ports assignments
-        cCode += this.translateToCppCodePost();
+        cCode += "/* END CASE STRUCTURE */\n";
 
         return cCode;
+    },
+
+    /**
+     * @description Right tunnels are assigned inside each layer, nothing is done after structure.
+     */
+    translateToCppCodePost: function(funcParams = {}){
+        return "";
     },
 
     /*****************************************************************************************************************************************************
      *    TRANSLATE TO Python functions
      *****************************************************************************************************************************************************/
 
-    translateToPythonCode: function () {
-        let pythonCode = "";
-        pythonCode += this.getTunnelsDeclarationPythonCode();
+    translateToPythonCode: function (funcParams = {}) {
+        let loopObj = this;
+        let codeLinesOffset = Object.hasOwn(funcParams, "codeLinesOffset") ? funcParams.codeLinesOffset : 0;
+        let translatorObj = Object.hasOwn(funcParams, "translatorObj") ? funcParams.translatorObj : null;
 
-        selectorPortWires = this.selectorPort.getConnections();
-        selectorWireName = "/* selectorPort not connected*/";
-        let selectorDatatype = "undefined";
-        if (selectorPortWires != null && selectorPortWires.getSize() > 0) {
-            selectorWireName = selectorPortWires.first().getVariableName();
-            selectorDatatype = selectorPortWires.first().getSource().userData.datatype;
-        }
+        this.getUserData().wasTranslatedToPythonCode = true;
+        this.initPythonTranslateBuffers();
+
+        let pythonCode = "# BEGIN CASE STRUCTURE\n";
+        pythonCode += this.getTunnelsDeclarationPythonCode({translatorObj: translatorObj});
+
+        let selectorInfo = this.getSelectorInfo();
 
         this.getAllLayers().each(function (layerIndex, layerObj) {
-            layerTextValue = layerObj.userData.layerText
-            if (["String", "string"].includes(selectorDatatype)) layerTextValue = '"' + layerTextValue + '"';
+            let conditionStr = selectorInfo.wireName === null ?
+                "False  # selectorPort not connected" :
+                selectorInfo.wireName + " == " + loopObj.getLayerCaseValue(layerObj, selectorInfo.isString);
+            pythonCode += (layerIndex == 0 ? "if " : "elif ") + conditionStr.replace("  #", ":  #") + (selectorInfo.wireName === null ? "\n" : ":\n");
 
-            if (layerIndex == 0) pythonCode += "if " + selectorWireName + " == " + layerTextValue + ":\n";
-            else pythonCode += "elif " + selectorWireName + " == " + layerTextValue + ":\n";
-            pythonCode += "\t" + layerObj.translateToPythonCode().replaceAll("\n", "\n\t");
-            pythonCode += "\n";     //this \n is needed to be added to not have indent next line generated from next node
+            let layerCode = layerObj.translateToPythonCode({
+                ...funcParams,
+                codeLinesOffset: codeLinesOffset + GraphLang.Utils.getLineCount(pythonCode)
+            });
+            pythonCode += GraphLang.Utils.indentPythonCode(GraphLang.Utils.ensurePythonBlockNotEmpty(layerCode));
+
+            if (layerObj.getPythonBreakpointList) layerObj.getPythonBreakpointList().each(function(i, bpObj){ loopObj.getPythonBreakpointList().add(bpObj); });
+            if (layerObj.getPythonWatchList) layerObj.getPythonWatchList().each(function(i, watchObj){ loopObj.getPythonWatchList().add(watchObj); });
         });
-
-        //multilayered structure output ports assignments
-        pythonCode += this.getRightTunnelsAssignementOutputPythonCode();
+        pythonCode += "# END CASE STRUCTURE\n";
 
         return pythonCode;
+    },
+
+    translateToPythonCodePost: function(funcParams = {}){
+        return "";
     }
-  
+
 });

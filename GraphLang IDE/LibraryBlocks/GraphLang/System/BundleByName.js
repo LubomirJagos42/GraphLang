@@ -31,6 +31,12 @@ GraphLang.Shapes.Basic.BundleByName = draw2d.shape.layout.FlexGridLayout.extend(
       port.setName("clusterOutput");
       port.setMaxFanOut(20);
       port.userData = {datatype: "cluster"};
+      let bundleObj = this;
+      port.getDatatype = function(){                  //output wire has datatype of connected cluster (without manual "update ports")
+          let connectedCluster = null;
+          try{ connectedCluster = bundleObj.portClusterType && bundleObj.getCanvas() ? bundleObj.getConnectedCluster() : null; }catch(e){ connectedCluster = null; }
+          return connectedCluster ? connectedCluster.getDatatype() : this.userData.datatype;
+      };
 
       //cluster type port
       this.portClusterType = this.createPort("input", new draw2d.layout.locator.XYRelPortLocator(70, 0));
@@ -171,9 +177,10 @@ GraphLang.Shapes.Basic.BundleByName = draw2d.shape.layout.FlexGridLayout.extend(
                         var colorObj = new GraphLang.Utils.Color();
                         emitter.setText(key);
                         portObj = emitter.getInputPort(0)
-                        portObj.userData.datatype = itemObj.getDatatype();
+                        let itemDatatype = emitter.getParent().getParent().getConnectedCluster().getItemDatatype(itemObj);     //array item is std::vector<T>
+                        portObj.userData.datatype = itemDatatype;
                         portObj.useGradient = false;
-                        portObj.setBackgroundColor(colorObj.getByName(itemObj.getDatatype()));
+                        portObj.setBackgroundColor(colorObj.getByName(itemDatatype));
                       }else{
                         emitter.setText("not found");
                       }
@@ -382,6 +389,28 @@ GraphLang.Shapes.Basic.BundleByName = draw2d.shape.layout.FlexGridLayout.extend(
     
     
     return cCode;
+  },
+
+  translateToPythonCodeImport: function(){
+    return "import copy";
+  },
+
+  /**
+   *  @description same as C++: items are written into input cluster wire, then cluster is copied to output wires
+   */
+  translateToPythonCode: function(){
+    let pythonCode = "# BundleByName\n";
+    let inputCluster = this.portClusterType.getConnections().first();
+    if (!inputCluster) return pythonCode + "# ERROR: BundleByName cluster input is not connected\n";
+
+    this.items.getChildren().each(function(itemIndex, itemObj){
+        let wireInput = itemObj.getInputPort(0).getConnections().first();
+        if (wireInput) pythonCode += inputCluster.getVariableName() + "." + itemObj.getText() + " = " + wireInput.getVariableName() + "\n";
+    });
+    this.getOutputPort('clusterOutput').getConnections().each(function(outConnectionIndex, outConnectionObj){
+        pythonCode += outConnectionObj.getVariableName() + " = copy.deepcopy(" + inputCluster.getVariableName() + ")\n";
+    });
+    return pythonCode;
   }
 
 });

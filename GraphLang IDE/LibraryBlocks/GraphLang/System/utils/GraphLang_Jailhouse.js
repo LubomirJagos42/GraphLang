@@ -20,237 +20,231 @@ GraphLang.Shapes.Basic.Jailhouse = draw2d.shape.composite.Jailhouse.extend({
     this._allowResize = false;
   },
 
+  /**
+   * @method getOwner
+   * @returns {draw2d.Figure|null} multilayered structure which owns this layer, it owns also tunnels
+   */
+  getOwner: function(){
+    if (this.getComposite && this.getComposite() !== null) return this.getComposite();
+    if (this.userData && this.userData.owner && this.getCanvas()) return this.getCanvas().getFigure(this.userData.owner);
+    return null;
+  },
+
+  /**
+   * @method isFigureInsideLayer
+   * @param {draw2d.Figure} figureObj - node, tunnel, port parent
+   * @returns {boolean} true if figure is placed on this layer, also inside nested structures (loops, sequences, nested layers)
+   */
+  isFigureInsideLayer: function(figureObj){
+    let currentObj = figureObj;
+    while (currentObj){
+      if (currentObj === this) return true;
+      if (currentObj.getParent && currentObj.getParent() !== null) currentObj = currentObj.getParent();
+      else currentObj = currentObj.getComposite ? currentObj.getComposite() : null;
+    }
+    return false;
+  },
+
   /*
-   *  Layer has own translate function, it's not translate recursively as loop, because layer
-   *  has no tunnels they are owned parent object instead, so this just order elements and
-   *  call their translation function.
+   *  Layer uses same translation helpers as loops (lists for breakpoints, watches, imports, translation of assigned figures).
+   */
+  initTranslateBuffers: function(){
+    if (!this.translateToCppCodeImportArray) this.translateToCppCodeImportArray = new draw2d.util.ArrayList();
+    if (!this.translateToCppCodeBreakpointList) this.translateToCppCodeBreakpointList = new draw2d.util.ArrayList();
+    if (!this.translateToCppCodeWatchList) this.translateToCppCodeWatchList = new draw2d.util.ArrayList();
+    this.translateToCppCodeImportArray.clear();
+    this.translateToCppCodeBreakpointList.clear();
+    this.translateToCppCodeWatchList.clear();
+  },
+  sortAssignedFiguresByExecutionOrderPermanently: function(){
+    return GraphLang.Shapes.Basic.Loop2.prototype.sortAssignedFiguresByExecutionOrderPermanently.call(this);
+  },
+  getBreakpointList: function(){
+    if (!this.translateToCppCodeBreakpointList) this.translateToCppCodeBreakpointList = new draw2d.util.ArrayList();
+    return this.translateToCppCodeBreakpointList;
+  },
+  getWatchList: function(){
+    if (!this.translateToCppCodeWatchList) this.translateToCppCodeWatchList = new draw2d.util.ArrayList();
+    return this.translateToCppCodeWatchList;
+  },
+  translateToPythonCodeImport: function(){
+    return GraphLang.Shapes.Basic.Loop2.prototype.translateToPythonCodeImport.call(this);
+  },
+  getPythonBreakpointList: function(){
+    return GraphLang.Shapes.Basic.Loop2.prototype.getPythonBreakpointList.call(this);
+  },
+  getPythonWatchList: function(){
+    return GraphLang.Shapes.Basic.Loop2.prototype.getPythonWatchList.call(this);
+  },
+  initPythonTranslateBuffers: function(){
+    return GraphLang.Shapes.Basic.Loop2.prototype.initPythonTranslateBuffers.call(this);
+  },
+
+  /**
+   * @method getLayerWiresToDeclare
+   * @description Wires which are declared inside layer:
+   *    - wires going into input ports of nodes on this layer (also wires from owner left tunnels)
+   *    - wires going into structures on this layer (left tunnels of loop, sequence frames fed from layer, selector, iteration count)
+   *    - wires from this layer going into RIGHT tunnel of owner structure
+   * @returns {draw2d.util.ArrayList}
+   */
+  getLayerWiresToDeclare: function(){
+    let layerObj = this;
+    let ownerObj = this.getOwner();
+    let allConnections = new draw2d.util.ArrayList();
+    let addConnections = (connections) => connections.each(function(i, connObj){ if (!allConnections.contains(connObj)) allConnections.add(connObj); });
+
+    this.getAssignedFigures().each(function(figureIndex, figureObj){
+      if (figureObj instanceof draw2d.Connection || !figureObj.getPorts) return;
+      let isStructure = typeof figureObj.getActiveLayer === "function";
+      if (!isStructure){
+        figureObj.getInputPorts().each(function(portIndex, portObj){ if (portObj) addConnections(portObj.getConnections()); });
+        return;
+      }
+
+      //structure: its left tunnels and own ports wired from outside
+      figureObj.getChildren().each(function(childIndex, childObj){
+        if (childObj.NAME.toLowerCase().search('lefttunnel') > -1) addConnections(childObj.getInputPort(0).getConnections());
+      });
+      GraphLang.Utils.getLoopOuterOwnPorts(figureObj).forEach(function(portObj){ addConnections(portObj.getConnections()); });
+      if (typeof figureObj.isSequence === "function" && figureObj.isSequence() === true){
+        figureObj.getInputPorts().each(function(portIndex, portObj){ addConnections(portObj.getConnections()); });
+      }
+    });
+
+    //wires from this layer into right tunnels of owner
+    if (ownerObj){
+      ownerObj.getChildren().each(function(childIndex, childObj){
+        if (childObj.NAME.toLowerCase().search('righttunnel') == -1) return;
+        childObj.getInputPort(0).getConnections().each(function(connIndex, connObj){
+          if (layerObj.isFigureInsideLayer(connObj.getSource().getParent()) && !allConnections.contains(connObj)) allConnections.add(connObj);
+        });
+      });
+    }
+    return allConnections;
+  },
+
+  /**
+   * @description Datatype of wire for declaration, tunnel source asks tunnel (its datatype is from wire going into it).
+   */
+  getWireDatatype: function(connectionObj){
+    let datatypeStr = "";
+    try{
+      let sourceParent = connectionObj.getSource().getParent();
+      if (sourceParent && sourceParent.NAME.toLowerCase().search('tunnel') > -1 && sourceParent.getDatatype && sourceParent.getDatatype()){
+        datatypeStr = sourceParent.getDatatype();
+      }else if (connectionObj.getSource().getDatatype){
+        datatypeStr = connectionObj.getSource().getDatatype();
+      }
+    }catch(e){}
+    if (!datatypeStr && connectionObj.getSource().userData) datatypeStr = connectionObj.getSource().userData.datatype;
+    if (!datatypeStr) datatypeStr = "undefined";
+    return datatypeStr;
+  },
+
+  /**
+   * @returns {Array} [{wire, tunnel}] wires from owner LEFT tunnels going into this layer
+   */
+  getLeftTunnelsWiresIntoLayer: function(){
+    let layerObj = this;
+    let result = [];
+    let ownerObj = this.getOwner();
+    if (!ownerObj) return result;
+    ownerObj.getChildren().each(function(childIndex, childObj){
+      if (childObj.NAME.toLowerCase().search('lefttunnel') == -1) return;
+      childObj.getOutputPort(0).getConnections().each(function(connIndex, connObj){
+        if (layerObj.isFigureInsideLayer(connObj.getTarget().getParent())) result.push({wire: connObj, tunnel: childObj});
+      });
+    });
+    return result;
+  },
+
+  /**
+   * @returns {Array} [{outputWire, inputWire}] assignments to wires going out of owner RIGHT tunnels whose value is computed on this layer
+   */
+  getRightTunnelsAssignments: function(){
+    let layerObj = this;
+    let result = [];
+    let ownerObj = this.getOwner();
+    if (!ownerObj) return result;
+    ownerObj.getChildren().each(function(childIndex, childObj){
+      if (childObj.NAME.toLowerCase().search('righttunnel') == -1) return;
+      childObj.getInputPort(0).getConnections().each(function(connIndex, connObj){
+        if (!layerObj.isFigureInsideLayer(connObj.getSource().getParent())) return;
+        childObj.getOutputPort(0).getConnections().each(function(outIndex, outputWireObj){
+          result.push({outputWire: outputWireObj, inputWire: connObj});
+        });
+      });
+    });
+    return result;
+  },
+
+  /*
+   *  Layer has own translate function, layer has no tunnels, they are owned by parent multilayered structure, wires from tunnels
+   *  are assigned at layer start and wires into right tunnels are copied to wires outside structure at layer end.
+   *  Returned code is NOT INDENTED, owner indents it.
    */
   translateToCppCode: function(funcParams = {}){
+    let layerObj = this;
     let translatorObj = Object.hasOwn(funcParams, "translatorObj") ? funcParams.translatorObj : null;
 
-    let codeLinesOffset = Object.hasOwn(funcParams, "codeLinesOffset") ? funcParams.codeLinesOffset : 0;
-    let compileErrorLines = Object.hasOwn(funcParams, "compileErrorLines") ? funcParams.compileErrorLines : null;
-    let breakpointParentId = Object.hasOwn(funcParams, "breakpointParentId") ? funcParams.breakpointParentId : null;
+    this.initTranslateBuffers();
+    let cCode = "";
 
-    let lineNumberToFind = Object.hasOwn(funcParams, "lineNumberToFind") ? funcParams.lineNumberToFind : null;
-    let nodeName = Object.hasOwn(funcParams, "nodeName") ? funcParams.nodeName : "";
-
-    cCode = "";
-
-    /*
-     *  Going through all nodes and wires inside Jailhouse and translate them into C/C++ code or call appropriate translate function
-     */
-    layerFigures = this.getAssignedFigures();
-    layerFigures.sort(function(figureA, figureB){ return figureA.userData.executionOrder - figureB.userData.executionOrder}); //order figure by their executionOrder
-
-    //1st define all wires inside layer which are direct children, means not part of nested multilayered structure or loop
-    //	here is looking on assigned figures and theirs input ports, if there is loop in layer it's iterated over its tunnels and asking for left tunnels input ports
-  	allConnections = new draw2d.util.ArrayList();
-  	thisId = this.getComposite();
-    layerFigures.each(function(figureIndex, figureObj){
-	  if (figureObj.getPorts){
-  		if (figureObj.NAME.toLowerCase().search('loop') == -1 && figureObj.NAME.toLowerCase().search('tunnel') == -1){
-  			figureObj.getInputPorts().each(function(inputPortIndex, inputPortObj){
-  				allConnections.addAll(inputPortObj.getConnections());				//adding conenction into list of top most connections on canvas
-  			});
-  		}else{
-  			//if loop is found, then it's going to iterate over it's children left tunnels and add connections to their input ports
-  			if (figureObj.NAME.toLowerCase().search('loop') > -1){
-  				figureObj.getChildren().each(function(childIndex, childObj){
-  					if (childObj.NAME.toLowerCase().search('lefttunnel') > -1){
-  						allConnections.addAll(childObj.getInputPort(0).getConnections());	//adding conenction into list of top most connections on canvas			
-  					}
-  				});
-  			}
-            
-            //ForLoop has iteration terminal input port
-  			if (figureObj.NAME.toLowerCase().search('forloop') > -1){
-                allConnections.addAll(figureObj.getPort('iterationTerminal').getConnections());	//adding conenction into list of top most connections on canvas			
-  			}
-  		}
-	  }
-    });
-
-    //ADD WIRES CONNECTED TO RIGHT TUNNELS for THIS LAYER
-    rightTunnelsWires = this.getCanvas().getFigure(this.userData.owner).getRightTunnelsLayerWires();
-    rightTunnelsWires.each(function(connectionIndex, connectionObj){
-      wireSourceFigure = connectionObj.getSource().getParent()
-      if (wireSourceFigure.NAME.toLowerCase().search('tunnel') > -1) wireSourceFigure = wireSourceFigure.getParent();
-      if (layerFigures.contains(wireSourceFigure)){
-        allConnections.add(connectionObj);
+    //1st declare wires inside layer
+    this.getLayerWiresToDeclare().each(function(connectionIndex, connectionObj){
+      cCode += layerObj.getWireDatatype(connectionObj) + " " + connectionObj.getVariableName() + ";\n";
+      if (translatorObj !== null){
+        translatorObj.translateToCppCodeAdditionalId.add(connectionObj.getId());
+        translatorObj.translateToCppCodeAdditionalIdNoHyphen.add(connectionObj.getId().replaceAll('-', ''));
       }
     });
 
-  	allConnections.each(function(connectionindex, connectionObj){
-  		cCode += connectionObj.getSource().userData.datatype + " " + connectionObj.getVariableName() + ";\n";
-  	});
-
-    //2nd get declaration for wires going from tunnels to figures inside
-    leftTunnelsWires = this.getCanvas().getFigure(this.userData.owner).getLeftTunnelsLayerWires();
-    leftTunnelsWires.each(function(connectionIndex, connectionObj){
-      wireTargetFigure = connectionObj.getTarget().getParent()      
-      
-      //if (wireTargetFigure.NAME.toLowerCase().search('tunnel') > -1) wireTargetFigure = wireTargetFigure.getParent();
-      
-      //getting parent() until it's null so that's node which is part of canvas
-      //here must be while() because port can be part fo label which is part of vertical layout which is part of BundleByName
-      while(wireTargetFigure.getParent() != null){
-        wireTargetFigure = wireTargetFigure.getParent();
-      }
-    
-      if (layerFigures.contains(wireTargetFigure)){
-        cCode += connectionObj.getVariableName() + " = tunnel_" + connectionObj.getSource().getParent().getId() + ";\n";  //to get tunnel ID first I got port from wire source and its parent is tunnel
-      }
+    //2nd wires going from tunnels to figures inside layer get value from tunnel
+    this.getLeftTunnelsWiresIntoLayer().forEach(function(item){
+      cCode += item.wire.getVariableName() + " = " + item.tunnel.getVariableName() + ";\n";
     });
-
-    /*
-     *  ...................ToDo.......................
-     *    NEED TO FINISH TRANSLATION PROCESS TILL NOW WIRES AND ASSIGNMENT FROM TUNNELS ARE DONE, HERE BELOW SHOULD BE RIGHT TRANSLATE
-     *    PROCESS FOR FIGURES AND LOOPS AND OTHERS ITEMS BASED ON executionOrder OF NODES
-     */
 
     //3rd translate figures inside layer
-    layerFigures.each(function(figureIndex, figureObj){
-
-      //translate C++ declarations
-      if ('translateToCppCodeDeclaration' in figureObj && typeof figureObj.translateToCppCodeDeclaration === 'function'){
-        let lineCountBefore = GraphLang.Utils.getLineCount(cCode);
-        let adjustedParams = {
-            ...funcParams,
-            lineNumberToFind: lineNumberToFind !== null ? lineNumberToFind - lineCountBefore : null
-        };
-        cCode += figureObj.translateToCppCodeDeclaration(adjustedParams) + "\n";
-
-        //check if target line was reached by this figure's declaration
-        if (translatorObj !== null && translatorObj.GLOBAL_CODE_OBJECT_GENERATE_CODE_AT_LINE === null &&
-            lineNumberToFind !== null && GraphLang.Utils.getLineCount(cCode) > lineNumberToFind){
-          translatorObj.GLOBAL_CODE_OBJECT_GENERATE_CODE_AT_LINE = figureObj;
-        }
-      }
-
-      //translate C++ node code
-      if ('translateToCppCode' in figureObj && typeof figureObj.translateToCppCode === 'function'){
-        let lineCountBefore = GraphLang.Utils.getLineCount(cCode);
-        let adjustedParams = {
-            ...funcParams,
-            lineNumberToFind: lineNumberToFind !== null ? lineNumberToFind - lineCountBefore : null
-        };
-        cCode += figureObj.translateToCppCode(adjustedParams) + "\n";
-
-        //check if target line was reached by this figure's code
-        if (translatorObj !== null && translatorObj.GLOBAL_CODE_OBJECT_GENERATE_CODE_AT_LINE === null &&
-            lineNumberToFind !== null && GraphLang.Utils.getLineCount(cCode) > lineNumberToFind){
-          translatorObj.GLOBAL_CODE_OBJECT_GENERATE_CODE_AT_LINE = figureObj;
-        }
-      }
-
-      //translate C++ additional post code if available
-      if ('translateToCppCodePost' in figureObj && typeof figureObj.translateToCppCodePost === 'function'){
-        let lineCountBefore = GraphLang.Utils.getLineCount(cCode);
-        let adjustedParams = {
-            ...funcParams,
-            lineNumberToFind: lineNumberToFind !== null ? lineNumberToFind - lineCountBefore : null
-        };
-        cCode += figureObj.translateToCppCodePost(adjustedParams) + "\n";
-
-        //check if target line was reached by this figure's post code
-        if (translatorObj !== null && translatorObj.GLOBAL_CODE_OBJECT_GENERATE_CODE_AT_LINE === null &&
-            lineNumberToFind !== null && GraphLang.Utils.getLineCount(cCode) > lineNumberToFind){
-          translatorObj.GLOBAL_CODE_OBJECT_GENERATE_CODE_AT_LINE = figureObj;
-        }
-
-      }
-
-      /*
-       *  Add ID into list of all IDs
-       */
-      if (translatorObj !== null){
-        translatorObj.translateToCppCodeAdditionalId.add(figureObj.getId());
-        translatorObj.translateToCppCodeAdditionalIdNoHyphen.add(figureObj.getId().replaceAll('-', ''));
-      }
-
-    });
+    cCode += GraphLang.Shapes.Basic.Loop2.prototype.translateAssignedFiguresToCppCode.call(this, funcParams, GraphLang.Utils.getLineCount(cCode));
 
     //4th translate wires going OUTSIDE FIGURE THROUGH TUNNELS
-    layerFigures = this.getAssignedFigures();
     cCode += '/* RIGHT TUNNELS output assignment */' + "\n";
-    this.getCanvas().getFigure(this.userData.owner).getChildren().each(function(childIndex, childObj){
-      if (childObj.NAME.toLowerCase().search('righttunnel') > -1){
-        childObj.getInputPort(0).getConnections().each(function(connectionIndex, connectionObj){
-          wireSourceFigure = connectionObj.getSource().getParent()
-          if (wireSourceFigure.NAME.toLowerCase().search('tunnel') > -1) wireSourceFigure = wireSourceFigure.getParent();
-          if (layerFigures.contains(wireSourceFigure)){
-            childObj.getOutputPort(0).getConnections().each(function(outputWireIndex, outputWireObj){
-                cCode +=  outputWireObj.getVariableName() + " = " + connectionObj.getVariableName() + ";\n";
-            });
-          }
-        });
-      }
+    this.getRightTunnelsAssignments().forEach(function(item){
+      cCode += item.outputWire.getVariableName() + " = " + item.inputWire.getVariableName() + ";\n";
     });
     cCode += '/* END RIGHT TUNNELS output assignment */' + "\n";
-    
+
     return cCode;
   },
-  
-  translateToPythonCode: function(){
-    pythonCode = "";
 
-    /*
-     *  Going through all nodes and wires inside Jailhouse and translate them into C/C++ code or call appropriate translate function
-     */
-    layerFigures = this.getAssignedFigures();
-    layerFigures.sort(function(figureA, figureB){ return figureA.userData.executionOrder - figureB.userData.executionOrder}); //order figure by their executionOrder
+  /*
+   *  Python version of translateToCppCode(), code is NOT INDENTED, owner indents it.
+   */
+  translateToPythonCode: function(funcParams = {}){
+    let translatorObj = Object.hasOwn(funcParams, "translatorObj") ? funcParams.translatorObj : null;
+    this.initPythonTranslateBuffers();
 
-    //2nd get declaration for wires going from tunnels to figures inside
-    leftTunnelsWires = this.getCanvas().getFigure(this.userData.owner).getLeftTunnelsLayerWires();
-    leftTunnelsWires.each(function(connectionIndex, connectionObj){
-      wireTargetFigure = connectionObj.getTarget().getParent()            
-      //getting parent() until it's nullso that's node which is part of canvas
-      //here must be while() because port can be part fo label which is part of vertical layout which is part of BundleByName
-      while(wireTargetFigure.getParent() != null){
-        wireTargetFigure = wireTargetFigure.getParent();
-      }
-    
-      if (layerFigures.contains(wireTargetFigure)){
-        pythonCode += connectionObj.getVariableName() + " = tunnel_" + connectionObj.getSource().getParent().getId() + ";\n";  //to get tunnel ID first I got port from wire source and its parent is tunnel
-      }
+    let pythonCode = "";
+    if (translatorObj !== null && translatorObj.addAdditionalId){
+      this.getAssignedFigures().each(function(figureIndex, figureObj){ translatorObj.addAdditionalId(figureObj.getId()); });
+    }
+    this.getLayerWiresToDeclare().each(function(connectionIndex, connectionObj){
+      if (translatorObj !== null && translatorObj.getWireDeclarationPythonCode) pythonCode += translatorObj.getWireDeclarationPythonCode(connectionObj);
+      else pythonCode += connectionObj.getVariableName() + " = None\n";
+      if (translatorObj !== null && translatorObj.addAdditionalId) translatorObj.addAdditionalId(connectionObj.getId());
     });
 
-    //3rd translate figures inside layer
-    layerFigures.each(function(figureIndex, figureObj){
-      //if there is some declaration translate it
-      if (figureObj.translateToCppCodeDeclaration) pythonCode += figureObj.translateToCppCodeDeclaration() + "\n";
-
-      if (
-          (typeof figureObj.isLoop === "function" && figureObj.isLoop() === true) &&
-          !(typeof figureObj.isMultilayered === "function" && figureObj.isMultilayered() === true)
-      ){
-        pythonCode += figureObj.translateToPythonCode() + "\n";
-      }else if (figureObj.NAME.toLowerCase().search("connection") == -1){
-        pythonCode += figureObj.translateToPythonCode() + "\n";                       //translation of normal nodes except wires
-      }else if (figureObj.translateToCppCode){
-        pythonCode += figureObj.translateToPythonCode() + "\n";                       //translation of normal nodes except wires        
-      }
+    this.getLeftTunnelsWiresIntoLayer().forEach(function(item){
+      pythonCode += item.wire.getVariableName() + " = " + item.tunnel.getVariableName() + "\n";
     });
 
-    //4th translate wires going OUTSIDE FIGURE THROUGH TUNNELS
-    layerFigures = this.getAssignedFigures();
-    cCode += '/* RIGHT TUNNELS output assignment */' + "\n";
-    this.getCanvas().getFigure(this.userData.owner).getChildren().each(function(childIndex, childObj){
-      if (childObj.NAME.toLowerCase().search('righttunnel') > -1){
-        childObj.getInputPort(0).getConnections().each(function(connectionIndex, connectionObj){
-          wireSourceFigure = connectionObj.getSource().getParent()
-          if (wireSourceFigure.NAME.toLowerCase().search('tunnel') > -1) wireSourceFigure = wireSourceFigure.getParent();
-          if (layerFigures.contains(wireSourceFigure)){
-            childObj.getOutputPort(0).getConnections().each(function(outputWireIndex, outputWireObj){
-                pythonCode +=  outputWireObj.getVariableName() + " = " + connectionObj.getVariableName() + ";\n";
-            });
-          }
-        });
-      }
+    pythonCode += GraphLang.Shapes.Basic.Loop2.prototype.translateAssignedFiguresToPythonCode.call(this, funcParams, GraphLang.Utils.getLineCount(pythonCode));
+
+    this.getRightTunnelsAssignments().forEach(function(item){
+      pythonCode += item.outputWire.getVariableName() + " = " + item.inputWire.getVariableName() + "\n";
     });
-    pythonCode += '/* END RIGHT TUNNELS output assignment */' + "\n";
-    
+
     return pythonCode;
   },
 

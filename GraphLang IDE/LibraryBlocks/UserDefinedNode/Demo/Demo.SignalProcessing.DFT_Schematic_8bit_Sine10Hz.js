@@ -1,35 +1,121 @@
 Demo.SignalProcessing.DFT_Schematic_8bit_Sine10Hz = GraphLang.UserDefinedNode.extend({
 NAME: 'Demo.SignalProcessing.DFT_Schematic_8bit_Sine10Hz',
-init: function(attr, setter, getter){
-        this._super( $.extend({stroke:0, bgColor:null, width:42, height:42, flagAutoCreatePorts: false},attr), setter, getter);
-        this.persistPorts=false;
-    },
-createShapeElement: function(){
-        var shape = this._super();
-        this.originalWidth = 42;
-        this.originalHeight= 42;
-        return shape;
-    },
+
+init: function(attr, setter, getter)
+{
+     this._super($.extend({stroke:0, bgColor:null, width:60, height:60, flagAutoCreatePorts: false}, attr), setter, getter);
+     var port;
+     this.persistPorts=false;
+},
+
+createShapeElement: function()
+{
+     var shape = this._super();
+     this.originalWidth = 60;
+     this.originalHeight = 60;
+     return shape;
+},
+
 createSet: function(){
         this.canvas.paper.setStart();
-
         // BoundingBox
-        shape = this.canvas.paper.path("M0,0 L42,0 L42,42 L0,42");
+        shape = this.canvas.paper.path("M0,0 L60,0 L60,60 L0,60");
         shape.attr({"stroke":"none","stroke-width":0,"fill":"none"});
         shape.data("name","BoundingBox");
 
         // Rectangle
-        shape = this.canvas.paper.path('M0 0L42 0L42 42L0 42Z');
-        shape.attr({"stroke":"#303030","stroke-width":1,"fill":"#F2F7FD","dasharray":null,"opacity":1});
+        shape = this.canvas.paper.path('M0,0L60,0L60,60L0,60Z');
+        shape.attr({"stroke":"#303030","stroke-width":1,"fill":"#FFFFFF","opacity":1});
         shape.data("name","Rectangle");
+
+        // Line
+        shape = this.canvas.paper.path('M8,40L52,40');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Line
+        shape = this.canvas.paper.path('M12,40L12,37');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Circle
+        shape = this.canvas.paper.ellipse();
+        shape.attr({"rx":1.5,"ry":1.5,"cx":12,"cy":37,"stroke":"#303030","stroke-width":1,"fill":"#303030","opacity":1});
+        shape.data("name","Circle");
+
+        // Line
+        shape = this.canvas.paper.path('M18,40L18,35');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Circle
+        shape = this.canvas.paper.ellipse();
+        shape.attr({"rx":1.5,"ry":1.5,"cx":18,"cy":35,"stroke":"#303030","stroke-width":1,"fill":"#303030","opacity":1});
+        shape.data("name","Circle");
+
+        // Line
+        shape = this.canvas.paper.path('M24,40L24,18');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Circle
+        shape = this.canvas.paper.ellipse();
+        shape.attr({"rx":1.5,"ry":1.5,"cx":24,"cy":18,"stroke":"#303030","stroke-width":1,"fill":"#303030","opacity":1});
+        shape.data("name","Circle");
+
+        // Line
+        shape = this.canvas.paper.path('M30,40L30,34');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Circle
+        shape = this.canvas.paper.ellipse();
+        shape.attr({"rx":1.5,"ry":1.5,"cx":30,"cy":34,"stroke":"#303030","stroke-width":1,"fill":"#303030","opacity":1});
+        shape.data("name","Circle");
+
+        // Line
+        shape = this.canvas.paper.path('M36,40L36,37');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Circle
+        shape = this.canvas.paper.ellipse();
+        shape.attr({"rx":1.5,"ry":1.5,"cx":36,"cy":37,"stroke":"#303030","stroke-width":1,"fill":"#303030","opacity":1});
+        shape.data("name","Circle");
+
+        // Line
+        shape = this.canvas.paper.path('M42,40L42,36');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Circle
+        shape = this.canvas.paper.ellipse();
+        shape.attr({"rx":1.5,"ry":1.5,"cx":42,"cy":36,"stroke":"#303030","stroke-width":1,"fill":"#303030","opacity":1});
+        shape.data("name","Circle");
+
+        // Line
+        shape = this.canvas.paper.path('M48,40L48,38');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":1,"opacity":1});
+        shape.data("name","Line");
+
+        // Circle
+        shape = this.canvas.paper.ellipse();
+        shape.attr({"rx":1.5,"ry":1.5,"cx":48,"cy":38,"stroke":"#303030","stroke-width":1,"fill":"#303030","opacity":1});
+        shape.data("name","Circle");
+
+        // Label
+        shape = this.canvas.paper.text(0,0,'Demo');
+        shape.attr({"x":30,"y":9,"text-anchor":"middle","text":"Demo","font-size":10,"stroke":"none","fill":"#080808","font-weight":"normal","stroke-width":0,"opacity":1});
+        shape.data("name","Label");
 
         // Label
         shape = this.canvas.paper.text(0,0,'DFT');
-        shape.attr({"x":21,"y":21,"text-anchor":"middle","text":"DFT","font-family":"Arial","font-size":11,"stroke":"none","fill":"#080808","stroke-scale":true,"font-weight":"bold","stroke-width":0,"opacity":1});
+        shape.attr({"x":30,"y":51,"text-anchor":"middle","text":"DFT","font-size":12,"stroke":"none","fill":"#080808","font-weight":"bold","stroke-width":0,"opacity":1});
         shape.data("name","Label");
 
         return this.canvas.paper.setFinish();
-    },
+},
+
 /**
  *  DFT composed from GraphLang schematic vs. hand coded FFT node, same input:
  *  array of 100 8-bit samples (uint8_t) of 10 Hz sine wave, Fs = 100 Hz, x[n] = round(128 + 127 * sin(2*pi*10*n/100)).
@@ -3150,4 +3236,13 @@ jsonDocument: [
     }
   }
 ],
+
+setPersistentAttributes: function(memento){
+    var symbolWidth = this.getWidth(), symbolHeight = this.getHeight();  //keep size from init(), old schematics stored other sizes
+    this._super(memento);
+    this.setDimension(symbolWidth, symbolHeight);
+},
+
+symbolPicture: "data:image/png;base64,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",
+
 });

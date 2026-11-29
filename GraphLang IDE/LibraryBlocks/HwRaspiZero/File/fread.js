@@ -298,27 +298,58 @@ HwRaspiZero.File.fread = GraphLang.UserDefinedNode.extend({
     jsonDocument: [],
     
     translateToCppCodeImport: function(){
-        return "#include<cstdlib>\n";
+        return ["#include <cstdio>", "#include <string>"];
     },
 
 translateToCppCode: function(){
         let connectionsIn = this.getInputPort("fileRef").getConnections();
+        let connectionsCount = this.getInputPort("bytesCountToRead").getConnections();
         let connectionsOut = this.getOutputPort("fileContent").getConnections();
 
-        let cCode = "";
-        if (connectionsIn.getSize() > 0 && connectionsOut.getSize() > 0){
-            let filePtr = connectionsIn.first().getVariableName();
+        if (connectionsIn.getSize() == 0 || connectionsCount.getSize() == 0) return "// ERROR: HwRaspiZero.File.fread has not connected fileRef or bytesCountToRead\n";
+        let filePtr = connectionsIn.first().getVariableName();
+        let bytesCount = connectionsCount.first().getVariableName();
+        let bufferName = "fileContentBuffer_" + this.getId().replaceAll('-', '_');
 
-            cCode += "// Allocate a buffer to hold the file content\n";
-            cCode += `char* fileContentBuffer_internal = new char[${this.getInputPort("bytesCountToRead").getConnections().first().getVariableName()} + 1];\n`;
-            cCode += `fileSize = ${this.getInputPort("bytesCountToRead").getConnections().first().getVariableName()};\n`;
-            cCode += `// Read the file content into the buffer\n`;
-            cCode += `fread(fileContentBuffer_internal, 1, fileSize, ${filePtr});\n`
-            this.getOutputPort("fileContent").getConnections().each(function(connIndex, connObj){
-                cCode += `${connObj.getVariableName()} = fileContentBuffer_internal;\n`;
-            });
-        }
+        //local variables are in own block, more fread nodes can be used in same scope
+        let cCode = "{\n";
+        cCode += `    std::string ${bufferName}((size_t)(${bytesCount} > 0 ? ${bytesCount} : 0), '\0');\n`;
+        cCode += `    size_t ${bufferName}_read = ${filePtr} ? fread(&${bufferName}[0], 1, ${bufferName}.size(), ${filePtr}) : 0;\n`;
+        cCode += `    ${bufferName}.resize(${bufferName}_read);\n`;
+        connectionsOut.each(function(connIndex, connObj){
+            cCode += `    ${connObj.getVariableName()} = ${bufferName};\n`;
+        });
+        cCode += "}\n";
         return cCode;
+    },
+
+    /**
+     *  @description Python: f.read(n) returns up to n characters, error value is passed through
+     */
+    translateToPythonCode: function(){
+        let connectionsIn = this.getInputPort("fileRef").getConnections();
+        let connectionsCount = this.getInputPort("bytesCountToRead").getConnections();
+        if (connectionsIn.getSize() == 0 || connectionsCount.getSize() == 0) return "# ERROR: HwRaspiZero.File.fread has not connected fileRef or bytesCountToRead\n";
+        let filePtr = connectionsIn.first().getVariableName();
+        let bytesCount = connectionsCount.first().getVariableName();
+
+        let pythonCode = "";
+        let outWires = [];
+        this.getOutputPort("fileContent").getConnections().each(function(connIndex, connObj){ outWires.push(connObj.getVariableName()); });
+        if (outWires.length > 0){
+            pythonCode += `${outWires[0]} = ${filePtr}.read(${bytesCount}) if ${filePtr} is not None else ""\n`;
+            for (let wireName of outWires.slice(1)) pythonCode += `${wireName} = ${outWires[0]}\n`;
+        }else{
+            pythonCode += `${filePtr}.read(${bytesCount})\n`;
+        }
+        let errorIn = this.getInputPort("errorIn").getConnections();
+        let errorValue = errorIn.getSize() > 0 ? errorIn.first().getVariableName() : "None";
+        this.getOutputPort("errorOut").getConnections().each(function(connIndex, connObj){ pythonCode += `${connObj.getVariableName()} = ${errorValue}\n`; });
+        return pythonCode;
+    },
+
+    translateToPythonCodeImport: function(){
+        return "";
     },
 
 

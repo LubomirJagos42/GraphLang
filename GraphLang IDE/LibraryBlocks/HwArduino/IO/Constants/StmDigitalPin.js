@@ -7,6 +7,9 @@ HwArduino.IO.Constants.StmDigitalPin = GraphLang.Shapes.Basic.SelectOptionDefine
 
     NAME: "HwArduino.IO.Constants.StmDigitalPin",
 
+
+    docString: "<b>StmDigitalPin</b> - STM32 pin name selector (PA0, PB1, PC13...) for STM32 Arduino core boards (Blue Pill, Nucleo).",
+
     init:function(attr, setter, getter)
     {
         this._super(attr, setter, getter);

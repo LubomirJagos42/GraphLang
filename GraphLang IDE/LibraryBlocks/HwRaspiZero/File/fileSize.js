@@ -286,27 +286,47 @@ HwRaspiZero.File.fileSize = GraphLang.UserDefinedNode.extend({
     jsonDocument: [],
     
     translateToCppCodeImport: function(){
-        return "#include<cstdlib>\n";
+        return ["#include <cstdio>", "#include <string>"];
     },
 
 translateToCppCode: function(){
         let connections = this.getInputPort("fileRef").getConnections();
+        if (connections.getSize() == 0) return "// ERROR: HwRaspiZero.File.fileSize has not connected fileRef\n";
+        let fileRef = connections.first().getVariableName();
+        let sizeName = "fileSize_" + this.getId().replaceAll('-', '_');
 
-        let cCode = "";
-        if (connections.getSize() > 0){
-            let fileRef = connections.first().getVariableName();
-            cCode = `
-// Determine the file size
-fseek(${fileRef}, 0, SEEK_END);
-long fileSize = ftell(${fileRef});
-rewind(${fileRef});
-`;
-
-            connections = this.getOutputPort("fileSize").getConnections().each(function(connIndex, connObj){
-                cCode += `${connObj.getVariableName()} = fileSize;\n`;
-            });
-        }
+        //file position is restored, size is in own block so more fileSize nodes can be used in same scope
+        let cCode = "{\n";
+        cCode += `    long ${sizeName}_position = ftell(${fileRef});\n`;
+        cCode += `    fseek(${fileRef}, 0, SEEK_END);\n`;
+        cCode += `    long ${sizeName} = ftell(${fileRef});\n`;
+        cCode += `    fseek(${fileRef}, ${sizeName}_position, SEEK_SET);\n`;
+        this.getOutputPort("fileSize").getConnections().each(function(connIndex, connObj){
+            cCode += `    ${connObj.getVariableName()} = ${sizeName};\n`;
+        });
+        cCode += "}\n";
         return cCode;
+    },
+
+    translateToPythonCodeImport: function(){
+        return "import os";
+    },
+
+    /**
+     *  @description Python: size of opened file by os.fstat (buffered data are flushed first), error value is passed through
+     */
+    translateToPythonCode: function(){
+        let connections = this.getInputPort("fileRef").getConnections();
+        if (connections.getSize() == 0) return "# ERROR: HwRaspiZero.File.fileSize has not connected fileRef\n";
+        let fileRef = connections.first().getVariableName();
+        let pythonCode = `${fileRef}.flush()\n`;
+        this.getOutputPort("fileSize").getConnections().each(function(connIndex, connObj){
+            pythonCode += `${connObj.getVariableName()} = os.fstat(${fileRef}.fileno()).st_size\n`;
+        });
+        let errorIn = this.getInputPort("errorIn").getConnections();
+        let errorValue = errorIn.getSize() > 0 ? errorIn.first().getVariableName() : "None";
+        this.getOutputPort("errorOut").getConnections().each(function(connIndex, connObj){ pythonCode += `${connObj.getVariableName()} = ${errorValue}\n`; });
+        return pythonCode;
     },
 
 

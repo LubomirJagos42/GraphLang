@@ -1,35 +1,60 @@
 Test.WhileLoop_1 = GraphLang.UserDefinedNode.extend({
 NAME: "Test.WhileLoop_1",
-/******************************************* STORED FROM PREVIOUS NODE **********************************/
-init: function(attr,setter,getter){
-	this._super( $.extend({stroke:0, bgColor:null, width:42, height:42, flagAutoCreatePorts: false},attr), setter, getter);
-	var port;
-	this.persistPorts=false;
-},
-createShapeElement: function(){
-	var shape = this._super();
-	this.originalWidth = 42;
-	this.originalHeight = 42;
-	return shape;
+
+init: function(attr, setter, getter)
+{
+     this._super($.extend({stroke:0, bgColor:null, width:60, height:60, flagAutoCreatePorts: false}, attr), setter, getter);
+     var port;
+     this.persistPorts=false;
 },
 
-createSet: function()
-   {
-       this.canvas.paper.setStart();
+createShapeElement: function()
+{
+     var shape = this._super();
+     this.originalWidth = 60;
+     this.originalHeight = 60;
+     return shape;
+},
 
+createSet: function(){
+        this.canvas.paper.setStart();
         // BoundingBox
-        shape = this.canvas.paper.path("M0,0 L"+this.width+",0 L"+this.width+","+this.height+" L0,"+this.height);
+        shape = this.canvas.paper.path("M0,0 L60,0 L60,60 L0,60");
         shape.attr({"stroke":"none","stroke-width":0,"fill":"none"});
         shape.data("name","BoundingBox");
-        
+
         // Rectangle
-        shape = this.canvas.paper.path("M0,0 L"+this.width+",0 L"+this.width+","+this.height+" L0,"+this.height+"Z");
-        shape.attr({"stroke":"#303030","stroke-width":1,"fill":"#FFFFFF","dasharray":null,"opacity":1});
+        shape = this.canvas.paper.path('M0,0L60,0L60,60L0,60Z');
+        shape.attr({"stroke":"#303030","stroke-width":1,"fill":"#FFFFFF","opacity":1});
         shape.data("name","Rectangle");
 
-        return this.canvas.paper.setFinish();
-   },
+        // Line
+        shape = this.canvas.paper.path('M14,20L46,20L46,38L14,38L14,24');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":2,"opacity":1});
+        shape.data("name","Line");
 
+        // Line
+        shape = this.canvas.paper.path('M10,28L14,24L18,28');
+        shape.attr({"stroke-linecap":"round","stroke-linejoin":"round","stroke":"#303030","stroke-width":2,"opacity":1});
+        shape.data("name","Line");
+
+        // Label
+        shape = this.canvas.paper.text(0,0,'?');
+        shape.attr({"x":30,"y":30,"text-anchor":"middle","text":"?","font-size":11,"stroke":"none","fill":"#080808","font-weight":"bold","stroke-width":0,"opacity":1});
+        shape.data("name","Label");
+
+        // Label
+        shape = this.canvas.paper.text(0,0,'Test');
+        shape.attr({"x":30,"y":9,"text-anchor":"middle","text":"Test","font-size":10,"stroke":"none","fill":"#080808","font-weight":"normal","stroke-width":0,"opacity":1});
+        shape.data("name","Label");
+
+        // Label
+        shape = this.canvas.paper.text(0,0,'while');
+        shape.attr({"x":30,"y":51,"text-anchor":"middle","text":"while","font-size":12,"stroke":"none","fill":"#080808","font-weight":"bold","stroke-width":0,"opacity":1});
+        shape.data("name","Label");
+
+        return this.canvas.paper.setFinish();
+},
 
 /********************************************************************************************************/
 jsonDocument: [
@@ -1266,8 +1291,10 @@ getPersistentAttributes : function(){
     });
     return memento;
 },
-setPersistentAttributes : function(memento){
+setPersistentAttributes: function(memento){
+    var symbolWidth = this.getWidth(), symbolHeight = this.getHeight();  //keep size from init(), old schematics stored other sizes
     this._super(memento);
+    this.setDimension(symbolWidth, symbolHeight);
     this.resetChildren();
     $.each(memento.labels, $.proxy(function(i,json){
         var figure =  eval("new "+json.type+"()");
@@ -1275,5 +1302,8 @@ setPersistentAttributes : function(memento){
         var locator =  eval("new "+json.locator+"()");
         this.add(figure, locator);
     },this));
-}
+},
+
+symbolPicture: "data:image/png;base64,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",
+
 });

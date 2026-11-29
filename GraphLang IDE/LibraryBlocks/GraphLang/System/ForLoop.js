@@ -259,15 +259,17 @@ GraphLang.Shapes.Basic.Loop2.ForLoop = GraphLang.Shapes.Basic.Loop2.extend({
 
     cCode += "/*code inside FOR LOOP */\n\n";
     this.getAssignedFigures().each(function(figIndex, figObj){
-      //Getting import statements
-      if (figObj.translateToCppCodeImport){
-        if (typeof figObj.translateToCppCodeImport() === "string") loopObj.translateToCppCodeImportArray.push(figObj.translateToCppCodeImport());
-        if (figObj.translateToCppCodeImport().each){
-          figObj.translateToCppCodeImport().each(function(strIndex, strObj){
-            if (typeof strObj === "string") loopObj.translateToCppCodeImportArray.push(strObj);
-          });
-        }
-      }
+      //Getting import statements and libraries, they go directly into translator lists (loop imports are read by translator BEFORE loop is translated,
+      //so includes of nodes inside for loop were missing when no node outside loop needed them), string | Array | ArrayList supported, same as WhileLayer
+      let importTargetList = (typeof translatorObj !== "undefined" && translatorObj !== null) ? translatorObj.translateToCppCodeImportArray : loopObj.translateToCppCodeImportArray;
+      let pushStrings = (value, targetList) => {
+        if (!value || !targetList) return;
+        if (typeof value === "string") targetList.push(value);
+        else if (Array.isArray(value)) value.forEach((strObj) => { if (typeof strObj === "string") targetList.push(strObj); });
+        else if (value.each) value.each((strIndex, strObj) => { if (typeof strObj === "string") targetList.push(strObj); });
+      };
+      if (figObj.translateToCppCodeImport) pushStrings(figObj.translateToCppCodeImport(), importTargetList);
+      if (figObj.translateToCppCodeLibraries && typeof translatorObj !== "undefined" && translatorObj !== null) pushStrings(figObj.translateToCppCodeLibraries(), translatorObj.translateToCppCodeLibrariesList);
 
       //Getting clusters and objects type definitions
       if (figObj.translateToCppCodeDeclaration && figObj.NAME.toLowerCase().search("feedbacknode") == -1) cCode += "\t" + figObj.translateToCppCodeDeclaration().replaceAll("\n", "\n\t");

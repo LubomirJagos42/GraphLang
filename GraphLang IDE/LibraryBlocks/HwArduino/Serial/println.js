@@ -7,6 +7,9 @@ HwArduino.Serial.println = HwArduino.CommonParent.extend({
 
    NAME: "HwArduino.Serial.println",
 
+
+   docString: "<b>Serial.println(value)</b> - HwArduino.Serial.println<br/>Prints value as text followed by new line.<ul><li><i>in1</i> - number, String or text constant.</li></ul><i>Tip:</i> Serial.begin must run before. Use Serial.print for output without new line. <i>Examples:</i> HwArduino.Examples.*, see Documentation/arduino_wiki.",
+
    init:function(attr, setter, getter)
    {
      this._super( $.extend({stroke:0, bgColor:null, width:100, height:60, flagAutoCreatePorts: false},attr), setter, getter);

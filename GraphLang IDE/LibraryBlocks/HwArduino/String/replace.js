@@ -7,6 +7,9 @@ HwArduino.String.replace = GraphLang.UserDefinedNode.extend({
 
    NAME: "HwArduino.String.replace",
 
+
+   docString: "<b>string.replace(find, replace)</b> - HwArduino.String.replace<br/>Returns string with all occurrences of find replaced by replace.",
+
    init:function(attr, setter, getter)
    {
      this._super( $.extend({stroke:0, bgColor:null, width:100, height:60, flagAutoCreatePorts: false},attr), setter, getter);

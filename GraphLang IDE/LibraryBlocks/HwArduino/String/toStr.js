@@ -7,6 +7,9 @@ HwArduino.String.toStr = GraphLang.UserDefinedNode.extend({
 
    NAME: "HwArduino.String.toStr",
 
+
+   docString: "<b>String(value)</b> - HwArduino.String.toStr<br/>Converts number or other value to Arduino String.",
+
    init:function(attr, setter, getter)
    {
      this._super( $.extend({stroke:0, bgColor:null, width:80, height:30, flagAutoCreatePorts: false},attr), setter, getter);

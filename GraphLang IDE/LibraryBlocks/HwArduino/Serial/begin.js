@@ -7,6 +7,9 @@ HwArduino.Serial.begin = HwArduino.CommonParent.extend({
 
    NAME: "HwArduino.Serial.begin",
 
+
+   docString: "<b>Serial.begin(speed)</b> - HwArduino.Serial.begin<br/>Opens serial port with given baud rate.<ul><li><i>in1</i> - baud rate, usually 9600 or 115200 (same in Serial Monitor).</li></ul><i>Tip:</i> Run once before loop and connect its errorOut to first Serial node so it runs first. <i>Examples:</i> HwArduino.Examples.*, see Documentation/arduino_wiki.",
+
    init:function(attr, setter, getter)
    {
      this._super( $.extend({stroke:0, bgColor:null, width:100, height:60, flagAutoCreatePorts: false},attr), setter, getter);
