@@ -31,7 +31,8 @@ draw2d.policy.canvas.JailhouseAwareSelectionPolicy = draw2d.policy.canvas.Boundi
                 cur.NAME === "GraphLang.Shapes.Basic.Jailhouse" ||
                 cur.NAME === "GraphLang.Shapes.Basic.Loop2" ||
                 cur.NAME === "GraphLang.Shapes.Basic.Loop2.ForLoop" ||
-                cur.NAME === "GraphLang.Shapes.Basic.Loop2.WhileLayer") {
+                cur.NAME === "GraphLang.Shapes.Basic.Loop2.WhileLayer" ||
+                cur.NAME === "GraphLang.Shapes.Basic.Loop2.SequenceFrame") {
                 jailhouse = cur;
                 break;
             }

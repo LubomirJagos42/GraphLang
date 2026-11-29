@@ -316,7 +316,7 @@ GraphLang.Debugger.Python.compilePythonCurrentNode = async function(){
 
     let ajaxResponse = await GraphLang.Utils.serverAjaxPostSendReceive(
         ["q", "compileProjectPython"],
-        ["projectId", projectId, "outputFileName", "main.py", "nodeCodeContent", nodeCodeContent]
+        ["projectId", projectId, "outputFileName", "main.py", "nodeCodeContent", nodeCodeContent].concat((GraphLang.Utils.FlatBuffers ? GraphLang.Utils.FlatBuffers.getPostParams() : []))
     );
 
     if (ajaxResponse.errorMsg && ajaxResponse.errorMsg.toLowerCase().search("not logged") > -1){

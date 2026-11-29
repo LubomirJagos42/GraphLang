@@ -176,19 +176,22 @@ GraphLang.Utils.detectTunnels2 = function(canvas, wire = null){
       );
 
       if (intersectPoint.data.length > 0){
+        //intersection points are returned with integer coordinates (truncated), loop can be on fractional position (ie. 639.62),
+        //therefore edges are compared with tolerance, Math.round() equality failed (639 != 640) and wire had no tunnel
+        let isNear = (a, b) => Math.abs(a - b) < 1.5;
         for (k = 0; k < intersectPoint.data.length; k++){
 	      intersection = intersectPoint.data[k];
 		  intersection.loopObj = loopObj;					//remember top multilayered loop
 
-          if (Math.round(intersectPoint.data[k].x) == Math.round(loopBoundingRect.getX())) intersection.intersectionEdge = 3;                                        //LEFT edge
-          else if (Math.round(intersectPoint.data[k].y) == Math.round(loopBoundingRect.getY())) intersection.intersectionEdge = 0;                                   //TOP edge
-          else if (Math.round(intersectPoint.data[k].x) == Math.round(loopBoundingRect.getX() + loopBoundingRect.getWidth())) intersection.intersectionEdge = 1;     //RIGHT edge
-          else if (Math.round(intersectPoint.data[k].y) == Math.round(loopBoundingRect.getY() + loopBoundingRect.getHeight())) intersection.intersectionEdge = 2;    //BOTTOM edge
+          if (isNear(intersectPoint.data[k].x, loopBoundingRect.getX())) intersection.intersectionEdge = 3;                                        //LEFT edge
+          else if (isNear(intersectPoint.data[k].y, loopBoundingRect.getY())) intersection.intersectionEdge = 0;                                   //TOP edge
+          else if (isNear(intersectPoint.data[k].x, loopBoundingRect.getX() + loopBoundingRect.getWidth())) intersection.intersectionEdge = 1;     //RIGHT edge
+          else if (isNear(intersectPoint.data[k].y, loopBoundingRect.getY() + loopBoundingRect.getHeight())) intersection.intersectionEdge = 2;    //BOTTOM edge
 
-          if (Math.round(intersectPoint.data[k].x) == Math.round(loopBoundingRect.getX())) intersection.intersectionEdgeStr = "left";                                        //LEFT edge
-          else if (Math.round(intersectPoint.data[k].y) == Math.round(loopBoundingRect.getY())) intersection.intersectionEdgeStr = "top";                                   //TOP edge
-          else if (Math.round(intersectPoint.data[k].x) == Math.round(loopBoundingRect.getX() + loopBoundingRect.getWidth())) intersection.intersectionEdgeStr = "right";     //RIGHT edge
-          else if (Math.round(intersectPoint.data[k].y) == Math.round(loopBoundingRect.getY() + loopBoundingRect.getHeight())) intersection.intersectionEdgeStr = "bottom";    //BOTTOM edge
+          if (isNear(intersectPoint.data[k].x, loopBoundingRect.getX())) intersection.intersectionEdgeStr = "left";                                        //LEFT edge
+          else if (isNear(intersectPoint.data[k].y, loopBoundingRect.getY())) intersection.intersectionEdgeStr = "top";                                   //TOP edge
+          else if (isNear(intersectPoint.data[k].x, loopBoundingRect.getX() + loopBoundingRect.getWidth())) intersection.intersectionEdgeStr = "right";     //RIGHT edge
+          else if (isNear(intersectPoint.data[k].y, loopBoundingRect.getY() + loopBoundingRect.getHeight())) intersection.intersectionEdgeStr = "bottom";    //BOTTOM edge
 
           if (loopBoundingRect.hitTest(wire.getSource().getAbsoluteX(), wire.getSource().getAbsoluteY())){
           	intersection.containWireSource = "1";
@@ -626,6 +629,26 @@ GraphLang.Utils.getLoopOuterOwnPorts = function(loopObj){
   if (loopObj.selectorPort) ports.push(loopObj.selectorPort);
   if (loopObj.iterationTerminal) ports.push(loopObj.iterationTerminal);
   return ports;
+};
+
+/**
+ *  @method isRightTunnelWireOnTopLevel
+ *  @memberOf GraphLang.Utils
+ *  @param {draw2d.Connection} wireObj - wire which source is RIGHT tunnel
+ *  @returns {boolean} true if wire going out of right tunnel lies on top canvas level, so it's declared by top level translator
+ *  @description Right tunnel of top level loop or multilayered structure. Right tunnel of SEQUENCE FRAME is also top level when
+ *  its sequence is on top level and wire goes out of sequence (wires between frames are declared by sequence itself).
+ */
+GraphLang.Utils.isRightTunnelWireOnTopLevel = function(wireObj){
+  let structureObj = wireObj.getSource().getParent().getParent();
+  if (!structureObj) return false;
+  while (typeof structureObj.isSequenceFrame === "function" && structureObj.isSequenceFrame() === true){
+    let sequenceObj = structureObj.getSequence();
+    if (sequenceObj === null) break;
+    if (sequenceObj.isFigureInside(wireObj.getTarget().getParent())) return false;   //wire between frames
+    structureObj = sequenceObj;
+  }
+  return structureObj.getComposite() == null;
 };
 
 /**
@@ -1074,6 +1097,13 @@ GraphLang.Utils.getNodeLoopOwner = function(canvas, nodeObj){
         });
     }
   });
+
+  //sequence is not loop, its frames are, so owner of sequence frame (or sequence) is loop where sequence is placed
+  if (nodeParentLoop === null && nodeObj.getComposite && nodeObj.getComposite() !== null &&
+      typeof nodeObj.getComposite().isSequence === "function" && nodeObj.getComposite().isSequence() === true
+  ){
+    nodeParentLoop = GraphLang.Utils.getNodeLoopOwner(canvas, nodeObj.getComposite());
+  }
   return nodeParentLoop;
 };
 
@@ -1149,8 +1179,11 @@ GraphLang.Utils.executionOrder = function executionOrder(canvas, showLabels = Gr
       nodeObj.userData.executionOrder = -1;
     }
 
-    //ADD ALL LOOP'S TUNNELS into node list
-    if (nodeObj.getUserData() && nodeObj.isLoop && nodeObj.isLoop() === true){
+    //ADD ALL LOOP'S TUNNELS into node list, multilayered (case) structure is not loop but has tunnels too
+    if (nodeObj.getUserData() && (
+        (nodeObj.isLoop && nodeObj.isLoop() === true) ||
+        (typeof nodeObj.isMultilayered === "function" && nodeObj.isMultilayered() === true)
+    )){
       var loopTunnels = new draw2d.util.ArrayList();
       nodeObj.getUserData().executionOrder = 1;   // default value for loops if other it will change in next calculations
       nodeObj.getChildren().each(function(childIndex, childObj){
@@ -1309,6 +1342,12 @@ GraphLang.Utils.executionOrder = function executionOrder(canvas, showLabels = Gr
           }
         });
 
+        //INVOKE NODE has ports directly on node (not on item labels), it gets execution order when all its inputs are prepared, label is not placed (it would become layout row)
+        if (typeof nodeObj.isInvokeNode === "function" && nodeObj.isInvokeNode() === true && nodeObj.userData.executionOrder == -1){
+          nodeObj.userData.executionOrder = actualStepNum;
+          actualStepNumberWasAssigned = true;
+        }
+
         //PLACE LABEL WITH EXECUTION ORDER INTO MIDDLE OF NODE, execept for property and invoke node, they have subelements with labels
         if (nodeObj.userData.executionOrder == -1 &&
 			nodeObj.NAME.toLowerCase().search("itemsnode") == -1 &&
@@ -1341,7 +1380,7 @@ GraphLang.Utils.executionOrder = function executionOrder(canvas, showLabels = Gr
 
   //set EXECUTION ORDER for LOOPS
   allNodes.each(function(nodeIndex, nodeObj){
-    if (nodeObj.NAME.toLowerCase().search("loop") >= 0){
+    if (nodeObj.NAME.toLowerCase().search("loop") >= 0 && typeof nodeObj.setExecutionOrderByTunnels === "function"){   //node can have "loop" in name (ie. Demo.Sequence.ForLoop)
       nodeObj.setExecutionOrderByTunnels(canvas);
     }
   });
@@ -1390,6 +1429,24 @@ GraphLang.Utils.executionOrderFixLoopsDependencies = function(canvas){
     if (isTunnel(targetNode, "righttunnel")) return;                    //wire inside loop going out, handled by loop
     if (isTunnel(targetNode, "lefttunnel")) targetNode = targetNode.getParent();    //loop waits for its input tunnels
 
+    //sequence frame tunnel connected to figure outside of sequence, dependency is between sequence and that figure
+    let liftFrameToSequence = (frameObj, otherObj) => {
+      if (!frameObj || typeof frameObj.isSequenceFrame !== "function" || frameObj.isSequenceFrame() !== true) return frameObj;
+      let sequenceObj = frameObj.getSequence();
+      while (sequenceObj !== null && !sequenceObj.isFigureInside(otherObj)){
+        frameObj = sequenceObj;
+        let nextFrame = sequenceObj.getComposite();
+        sequenceObj = (nextFrame && typeof nextFrame.isSequenceFrame === "function" && nextFrame.isSequenceFrame() === true) ? nextFrame.getSequence() : null;
+      }
+      return frameObj;
+    };
+    if (sourceNode && targetNode){
+      let liftedSource = liftFrameToSequence(sourceNode, targetNode);
+      let liftedTarget = liftFrameToSequence(targetNode, sourceNode);
+      sourceNode = liftedSource;
+      targetNode = liftedTarget;
+    }
+
     if (!sourceNode || !targetNode || sourceNode === targetNode) return;
     if (sourceNode.isLoop && sourceNode.isLoop() === true && isInside(targetNode, sourceNode)) return;   //ie. iteration terminal output used inside loop
     if (getOrder(sourceNode) < 0 || getOrder(targetNode) < 0) return;  //node without execution order, nothing to fix (error is reported elsewhere)
@@ -1424,7 +1481,8 @@ GraphLang.Utils.loopsRecalculateAbroadFigures = function(canvas){
         loopObj.NAME.toLowerCase().search("multilayered") == -1 &&
         loopObj.NAME.toLowerCase().search("whilelayer") == -1 &&
         loopObj.NAME.toLowerCase().search("loop2") == -1 &&
-		loopObj.NAME.toLowerCase().search("forloop") == -1){
+		loopObj.NAME.toLowerCase().search("forloop") == -1 &&
+		typeof loopObj.getAboardFigures === "function"){     //node named ie. "...NestedLoops2" is not loop
           loopObj.getAboardFigures(true);
     }
   });
@@ -1534,7 +1592,7 @@ GraphLang.Utils.setWiresColorByPorts = function setWiresColorByPorts(canvas){
    allNodes.each(function(nodeIndex, nodeObj){
      //get loops from canvas
      if (nodeObj.NAME.toLowerCase().search("loop") >= 0){
-       if (nodeObj.getUserData() == undefined) nodeObj.userData.wasTranslatedToCppCode = false;
+       if (!nodeObj.getUserData()) nodeObj.userData = {};   //node can have "loop" in name (ie. Demo.Sequence.ForLoop) and no user data
        nodeObj.getUserData().wasTranslatedToCppCode = false;
 
        nodeObj.getChildren().each(function(childIndex, childObj){
@@ -2092,12 +2150,7 @@ GraphLang.Utils.displayContents = function(contents){
      *  Repairs sequence frames, top node owns just frames, all other nodes are part of each frame,
      *  so here is needed just to reassign frames
      */
-    if (figureObj.NAME.toLowerCase().search('sequence') > -1){
-      figureObj.getAssignedFigures().each(function(assignedFigureIndex, assignedFigureObj){
-        figureObj.frames.push(assignedFigureObj);
-        figureObj.updateFrames();
-      });
-    }
+    if (typeof figureObj.restoreFramesAfterLoad === "function") figureObj.restoreFramesAfterLoad();
   });
 
   //hide not active layers of multilayered structures including everything nested inside them (loops, wires, ...)
@@ -2331,12 +2384,7 @@ GraphLang.Utils.displayContentsFromClass = function(contents, canvasObj){
      *  Repairs sequence frames, top node owns just frames, all other nodes are part of each frame,
      *  so here is needed just to reassign frames
      */
-    if (figureObj.NAME.toLowerCase().search('sequence') > -1){
-      figureObj.getAssignedFigures().each(function(assignedFigureIndex, assignedFigureObj){
-        figureObj.frames.push(assignedFigureObj);
-        figureObj.updateFrames();
-      });
-    }
+    if (typeof figureObj.restoreFramesAfterLoad === "function") figureObj.restoreFramesAfterLoad();
 
     /*
      *  Repairs cluster nodes
@@ -2438,12 +2486,7 @@ GraphLang.Utils.displayContents2 = function (jsonDocument, canvasObj, schematicN
          *  Repairs sequence frames, top node owns just frames, all other nodes are part of each frame,
          *  so here is needed just to reassign frames
          */
-        if (figureObj.NAME.toLowerCase().search('sequence') > -1) {
-            figureObj.getAssignedFigures().each(function (assignedFigureIndex, assignedFigureObj) {
-                figureObj.frames.push(assignedFigureObj);
-                figureObj.updateFrames();
-            });
-        }
+        if (typeof figureObj.restoreFramesAfterLoad === "function") figureObj.restoreFramesAfterLoad();
     });
 
     //hide not active layers of multilayered structures including everything nested inside them (loops, wires, ...)
@@ -2545,7 +2588,8 @@ GraphLang.Utils.getVisibleLoopsAndMultilayered = function(canvas) {
           figureObj.getComposite() == null &&
           (
               (typeof figureObj.isLoop === "function" && figureObj.isLoop() == true) ||
-              (typeof figureObj.isMultilayered === "function" && figureObj.isMultilayered() == true)
+              (typeof figureObj.isMultilayered === "function" && figureObj.isMultilayered() == true) ||
+              (typeof figureObj.isSequence === "function" && figureObj.isSequence() == true)
           )
       ){
         //this will produce ArrayList of visible structure with their reference also!!! No need to add it, this is how it is correct!
@@ -2590,7 +2634,7 @@ GraphLang.Utils.getAllDatatypesForPointers = function(){
     uniqueDatatypes.add("String*");
 
     for (let nodeName of global_allUserDefinedNodesList){
-        let nodeObj = eval(`new ${nodeName}()`);
+        let nodeObj = eval(nodeName).prototype;    //read jsonDocument from class prototype, creating node here can recurse (ConstantNode -> auto ports -> ConstantNode)
         for (let index in nodeObj.jsonDocument){
             if (
                 nodeObj.jsonDocument[index].type &&
@@ -2648,7 +2692,7 @@ GraphLang.Utils.getAllDatatypesForConstant = function(){
     uniqueDatatypes.add("String");
 
     for (let nodeName of global_allUserDefinedNodesList){
-        let nodeObj = eval(`new ${nodeName}()`);
+        let nodeObj = eval(nodeName).prototype;    //read jsonDocument from class prototype, creating node here can recurse (ConstantNode -> auto ports -> ConstantNode)
         for (let index in nodeObj.jsonDocument){
             if (
                 nodeObj.jsonDocument[index].type &&
@@ -2696,7 +2740,7 @@ GraphLang.Utils.getClusterDatatypeDefinitionFromUserDefinedNode = function(clust
     let clusterObj = null;
 
     for (let nodeName of global_allUserDefinedNodesList){
-        let nodeObj = eval(`new ${nodeName}()`);
+        let nodeObj = eval(nodeName).prototype;    //read jsonDocument from class prototype, no need to create node
         for (let index in nodeObj.jsonDocument){
             if (
                 nodeObj.jsonDocument[index].type &&
@@ -2731,6 +2775,7 @@ GraphLang.Utils.ErrorList = {
     NODE_MISSING_TRANSLATE_FUNCTION: "NODE_MISSING_TRANSLATE_FUNCTION",
     NO_EXECUTION_ORDER: "NO_EXECUTION_ORDER",
     SOURCE_FIGURE_NOT_EXISTS: "SOURCE_FIGURE_NOT_EXISTS",
+    SEQUENCE_WIRE_BACKWARD: "SEQUENCE_WIRE_BACKWARD",
 }
 
 /**
@@ -3853,7 +3898,7 @@ GraphLang.Utils.getObjectInProjectFromJSON = function(funcParams){
     for (let nodeName of global_allProjectNodesList) {
 
         //dynamicaly create object using it name
-        let nodeObj = eval(`new ${nodeName}()`);
+        let nodeObj = eval(nodeName).prototype;    //read jsonDocument from class prototype, no need to create node
 
         //iterate over all object schematic objects (nodes, wires, ...all what is in json)
         if (typeof nodeObj === "object" && nodeObj.jsonDocument && Array.isArray(nodeObj.jsonDocument)) {
@@ -4044,7 +4089,7 @@ GraphLang.Utils.getObjectInProjectFromJSONById = function(searchObjectId = ""){
         //dynamicaly create object using it name
         let nodeObj = null;
         try{
-            nodeObj = eval(`new ${nodeName}()`);
+            nodeObj = eval(nodeName).prototype;    //read jsonDocument from class prototype, no need to create node
         }catch(e){
             continue;
         }

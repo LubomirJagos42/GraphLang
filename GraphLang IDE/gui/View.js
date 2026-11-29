@@ -113,6 +113,11 @@ example.View = draw2d.Canvas.extend({
   			figure.addLayer();
   			figure.switchActiveLayer();
   		}
+
+  		// sequence starts with one frame, others are added using context menu
+  		if (typeof figure.isSequence === "function" && figure.isSequence() === true && figure.getAllFrames().getSize() == 0){
+  			figure.addFrame();
+  		}
   
 		// LuboJ
 		// If node has in name array it try to run method addItem what means to add item into it when placed on canvas.

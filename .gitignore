@@ -8,3 +8,6 @@ package-lock.json
 /GraphLang IDE/ai_LibraryBlocks
 /Documentation/jsdoc
 .vscode
+upload_nodes_to_project*.bat
+xampp_start.bat
+xampp_stop.bat

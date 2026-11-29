@@ -149,6 +149,7 @@ class TranslateToCppCode_2_TranslatorObject {
      * @memberOf TranslateToCppCode_2_TranslatorObject
      */
     initTranslateToCppBuffers = () => {
+        if (GraphLang.Utils.FlatBuffers) GraphLang.Utils.FlatBuffers.resetSchemas();   //FlatBuffers schemas used by nodes are registered again during translation
         this.translateToCppCodeImportArray.clear();          //import statements
         this.translateToCppCodeTypeDefinitionArray.clear();
         this.translateToCppCodeFunctionsArray.clear();       //translated subnodes functions bodies
@@ -391,7 +392,7 @@ class TranslateToCppCode_2_TranslatorObject {
              */
             if (lineObj.NAME.toLowerCase().search('connection') > -1 &&
                 lineObj.getSource().getParent().NAME.toLowerCase().search('righttunnel') > -1 &&
-                lineObj.getSource().getParent().getParent().getComposite() == null
+                GraphLang.Utils.isRightTunnelWireOnTopLevel(lineObj)
             ){
                 sourceDatatype = lineObj.getSource().getParent().getDatatype();
                 cCode += sourceDatatype + " " + lineObj.getVariableName() + ";\n";
@@ -545,7 +546,7 @@ class TranslateToCppCode_2_TranslatorObject {
                           nodeObj.NAME.toLowerCase().search("pointerdatatypenode") > -1 ||
                           (nodeObj.userData && nodeObj.userData.isClusterRef === true) ||
                           (typeof nodeObj.getDatatype === "function" && nodeObj.getDatatype().toLowerCase().search("clusterdatatype") > -1)
-                        ) && translatorObj.typeDefinitionUsedList.contains(`${nodeName} -> ${nodeObj.getNodeLabelText()}`) === false
+                        ) && typeof nodeObj.getNodeLabelText === "function" && translatorObj.typeDefinitionUsedList.contains(`${nodeName} -> ${nodeObj.getNodeLabelText()}`) === false
                     ){
                         let nodeSchematicParentClassName = "";
                         let nodeDatatypeDefinitionLabelText = "";
@@ -1175,8 +1176,12 @@ class TranslateToCppCode_2_TranslatorObject {
         template_cCode += `typedef unsigned int uint;\n`;
         template_cCode += `typedef float numeric;\n`;
 
+        //error wires are used to define execution order, they need type unless some node (cluster) already defines errorDatatype
+        let typeDefinitionCode = this.getCppCodeTypeDefinition();
+        if (!/errorDatatype\s*[;{]/.test(typeDefinitionCode)) template_cCode += `typedef int errorDatatype;\n`;
+
         template_cCode += "\n";
-        template_cCode += this.getCppCodeTypeDefinition();
+        template_cCode += typeDefinitionCode;
         template_cCode += "\n";
 
         /******************************************************************************

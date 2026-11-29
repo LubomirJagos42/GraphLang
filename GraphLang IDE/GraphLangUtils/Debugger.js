@@ -475,7 +475,7 @@ GraphLang.Debugger.Cpp.compileCurrentNode = async function(options = null){
         outputElement.insertAdjacentHTML('afterbegin', "<pre/>> compile current node button clicked<pre/><hr/>");
         let ajaxResponse = await GraphLang.Utils.serverAjaxPostSendReceive(
             ["q", "compileProject"],
-            ["projectId", projectId, "outputFileName", outputFileName, "nodeCodeAdditionalLibraries", nodeCodeAdditionalLibraries, "nodeCodeContent", nodeCodeContent],
+            ["projectId", projectId, "outputFileName", outputFileName, "nodeCodeAdditionalLibraries", nodeCodeAdditionalLibraries, "nodeCodeContent", nodeCodeContent].concat((GraphLang.Utils.FlatBuffers ? GraphLang.Utils.FlatBuffers.getPostParams() : [])),
             function () {
                 clearTimeout(intervalIdentifierForServerToCompile);
 
@@ -1856,7 +1856,7 @@ GraphLang.Debugger.Cpp.runCurrentNode = async function(options = null){
     outputElement.insertAdjacentHTML('afterbegin', "<pre/>> run current node button clicked<pre/><hr/>");
     let ajaxResponse = await GraphLang.Utils.serverAjaxPostSendReceive(
         ["q", "runProject"],
-        ["projectId", projectId, "outputFileName", outputFileName, "nodeCodeContent", nodeCodeContent, "nodeCodeAdditionalLibraries", nodeCodeAdditionalLibraries],
+        ["projectId", projectId, "outputFileName", outputFileName, "nodeCodeContent", nodeCodeContent, "nodeCodeAdditionalLibraries", nodeCodeAdditionalLibraries].concat((GraphLang.Utils.FlatBuffers ? GraphLang.Utils.FlatBuffers.getPostParams() : [])),
         function(){
             outputElement.insertAdjacentHTML('afterbegin', `<pre/>> message: ${GLOBAL_AJAX_RESPONSE.message}\nerror: ${GLOBAL_AJAX_RESPONSE.errorMsg}\n<pre/><hr/>`);
         }

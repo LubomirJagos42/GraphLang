@@ -49,7 +49,21 @@ GraphLang.Utils.toPythonLiteral = function(valueStr, datatype = ""){
     let datatypeLower = String(datatype).toLowerCase();
     let value = valueStr === undefined || valueStr === null ? "" : String(valueStr);
 
-    if (datatypeLower.search("string") > -1 || datatypeLower.search("char*") > -1) return JSON.stringify(value);
+    if (datatypeLower.search("string") > -1 || datatypeLower.search("char*") > -1){
+        //C++ writes constant text between quotes as it is, so escape sequences typed in node (\n, \t, \\, \") work as in C,
+        //python string escapes are same, only real line breaks and not escaped quotes must be escaped
+        let escapedValue = "";
+        let backslashCount = 0;
+        for (let c of value){
+            if (c === "\n") c = "\\n";
+            else if (c === "\r") c = "\\r";
+            else if (c === '"' && backslashCount % 2 === 0) c = '\\"';
+            backslashCount = (c === "\\") ? backslashCount + 1 : 0;
+            escapedValue += c;
+        }
+        if (backslashCount % 2 === 1) escapedValue += "\\";     //single backslash at end would escape closing quote
+        return `"${escapedValue}"`;
+    }
     if (datatypeLower.search("bool") > -1) return value.trim().toLowerCase() === "true" || value.trim() === "1" ? "True" : "False";
     if (value.trim() === "") return "None";
     if (datatypeLower === "char") return JSON.stringify(value);
@@ -256,6 +270,7 @@ class TranslateToPythonCode_2_TranslatorObject {
      * @memberOf TranslateToPythonCode_2_TranslatorObject
      */
     initTranslateToPythonBuffers = () => {
+        if (GraphLang.Utils.FlatBuffers) GraphLang.Utils.FlatBuffers.resetSchemas();   //FlatBuffers schemas used by nodes are registered again during translation
         this.translateToPythonCodeImportArray.clear();          //import statements
         this.translateToPythonCodeTypeDefinitionArray.clear();
         this.translateToPythonCodeFunctionsArray.clear();       //translated subnodes functions bodies
@@ -486,7 +501,7 @@ class TranslateToPythonCode_2_TranslatorObject {
              */
             if (lineObj.NAME.toLowerCase().search('connection') > -1 &&
                 lineObj.getSource().getParent().NAME.toLowerCase().search('righttunnel') > -1 &&
-                lineObj.getSource().getParent().getParent().getComposite() == null
+                GraphLang.Utils.isRightTunnelWireOnTopLevel(lineObj)
             ){
                 pythonCode += translatorObj.getWireDeclarationPythonCode(lineObj);
                 GraphLang.Utils.errorLinesObjectAssignSourceCanvasObject({
